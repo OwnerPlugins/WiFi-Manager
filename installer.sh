@@ -1,7 +1,7 @@
 #!/bin/bash
 
-version='1.5'
-changelog='- Graphical speed test (live gauges, ping, jitter, closest server)\n- Live WiFi signal icon on all screens\n- Virtual keyboard for passwords\n- About with donation QR codes\n- Automatic update check\n- Many fixes: scanner, connection, diagnostics, security'
+version='1.6'
+changelog='- Translations repaired: no more crashes in some languages\n- Plugin much smaller: damaged language files removed'
 
 TMPPATH=/tmp/WiFiManager-install
 FILEPATH=/tmp/WiFiManager-main.tar.gz

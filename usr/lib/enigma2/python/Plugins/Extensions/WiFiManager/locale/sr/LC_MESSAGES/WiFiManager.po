@@ -920,7 +920,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "🌐 IP: {ip}\n"
 msgid "IP Address: {ip}"
-msgstr "🌐 IP: {ip}\n"
+msgstr "🌐 IP: {ip}"
 
 #: modules/connect.py:930
 #, python-brace-format
@@ -1096,13 +1096,13 @@ msgid ""
 "❌ Error getting detailed info:\n"
 "{}\n"
 "\n"
-msgstr "Greška pri dobijanju detalja veze: {}"
+msgstr "Greška pri dobijanju detalja veze: {}\n"
 
 #: modules/detailed_info.py:194 modules/detailed_info.py:254
 #, fuzzy, python-brace-format
 #| msgid "Error: {}"
 msgid "❌ Error: {}\n"
-msgstr "Greška: {}"
+msgstr "Greška: {}\n"
 
 #: modules/detailed_info.py:198
 msgid "📡 Interface Type: WIRELESS\n"
@@ -1141,7 +1141,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "TX Power"
 msgid "⚡ TX Power: {}\n"
-msgstr "TX Snaga"
+msgstr "TX Snaga\n"
 
 #: modules/detailed_info.py:233
 #, python-brace-format
@@ -1177,7 +1177,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Interface found: {}"
 msgid "🔧 Interface: {}\n"
-msgstr "Interfejs pronađen: {}"
+msgstr "Interfejs pronađen: {}\n"
 
 #: modules/detailed_info.py:269
 #, fuzzy, python-brace-format
@@ -1222,7 +1222,7 @@ msgstr ""
 #, fuzzy
 #| msgid "Restart wireless interface"
 msgid "📡 Type: Wireless interface\n"
-msgstr "Ponovo pokreni bežični interfejs"
+msgstr "Ponovo pokreni bežični interfejs\n"
 
 #: modules/detailed_info.py:313
 msgid "🔌 Type: Wired interface\n"
@@ -1284,7 +1284,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No networks found - Press BLUE to rescan"
 msgid "No networks found or scan not supported\n"
-msgstr "Nema pronađenih mreža - Pritisnite PLAVO za ponovni pregled"
+msgstr "Nema pronađenih mreža - Pritisnite PLAVO za ponovni pregled\n"
 
 #: modules/detailed_info.py:399
 #, fuzzy, python-brace-format
@@ -1358,7 +1358,7 @@ msgstr ""
 #, fuzzy
 #| msgid "❌ No WiFi interface found"
 msgid "❌ CRITICAL: No WiFi interfaces detected!\n"
-msgstr "❌ Nije pronađen WiFi interfejs"
+msgstr "❌ Nije pronađen WiFi interfejs\n"
 
 #: modules/diagnostics.py:144
 #, python-brace-format
@@ -1402,9 +1402,7 @@ msgstr ""
 #| "❌ Status check failed\n"
 #| "{}"
 msgid "❌ Kernel module check failed: {error}\n"
-msgstr ""
-"❌ Provera statusa nije uspela\n"
-"{}"
+msgstr "❌ Provera statusa nije uspela\n{}\n"
 
 #: modules/diagnostics.py:248
 msgid "✅ USB WiFi adapters detected:\n"
@@ -1419,7 +1417,7 @@ msgstr ""
 #, fuzzy
 #| msgid "❌ No WiFi interface found"
 msgid "ℹ️  No USB WiFi adapters found\n"
-msgstr "❌ Nije pronađen WiFi interfejs"
+msgstr "❌ Nije pronađen WiFi interfejs\n"
 
 #: modules/diagnostics.py:254
 #, fuzzy, python-brace-format
@@ -1427,9 +1425,7 @@ msgstr "❌ Nije pronađen WiFi interfejs"
 #| "❌ Status check failed\n"
 #| "{}"
 msgid "❌ USB device check failed: {error}\n"
-msgstr ""
-"❌ Provera statusa nije uspela\n"
-"{}"
+msgstr "❌ Provera statusa nije uspela\n{}\n"
 
 #: modules/diagnostics.py:271
 #, python-brace-format
@@ -1472,9 +1468,7 @@ msgstr ""
 #| "❌ Status check failed\n"
 #| "{}"
 msgid "❌ Interface check failed: {error}\n"
-msgstr ""
-"❌ Provera statusa nije uspela\n"
-"{}"
+msgstr "❌ Provera statusa nije uspela\n{}\n"
 
 #: modules/diagnostics.py:309
 #, python-brace-format
@@ -1489,7 +1483,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Status check failed: {}"
 msgid "   Driver check failed: {error}\n"
-msgstr "Provera statusa nije uspela: {}"
+msgstr "Provera statusa nije uspela: {}\n"
 
 #: modules/diagnostics.py:329
 #, fuzzy, python-brace-format
@@ -1593,7 +1587,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "❌ Scan failed: {}"
 msgid "   ❌ Scan test: {error}\n"
-msgstr "❌ Skeniranje nije uspelo: {}"
+msgstr "❌ Skeniranje nije uspelo: {}\n"
 
 #: modules/diagnostics.py:419
 #, python-brace-format
@@ -1670,7 +1664,7 @@ msgstr ""
 #, fuzzy
 #| msgid "❌ No WiFi interface found"
 msgid "❌ SYSTEM STATUS: No WiFi interfaces detected\n"
-msgstr "❌ Nije pronađen WiFi interfejs"
+msgstr "❌ Nije pronađen WiFi interfejs\n"
 
 #: modules/diagnostics.py:457
 msgid "🚨 Check hardware connection and drivers\n"
@@ -1693,13 +1687,13 @@ msgstr ""
 #, fuzzy
 #| msgid "  Mode: %s\n"
 msgid "Mode:"
-msgstr "  Režim: %s\n"
+msgstr "  Režim: %s"
 
 #: modules/iwconfig.py:250
 #, fuzzy
 #| msgid "  Frequency: %s\n"
 msgid "  Frequency:"
-msgstr "  Frekvencija: %s\n"
+msgstr "  Frekvencija: %s"
 
 #: modules/iwconfig.py:261
 msgid "Cell"
@@ -1725,7 +1719,7 @@ msgstr ""
 #, fuzzy, python-format
 #| msgid "  Quality: %s\n"
 msgid "Link Quality:%s/100  "
-msgstr "  Kvalitet: %s\n"
+msgstr "  Kvalitet: %s"
 
 #: modules/iwconfig.py:322
 #, python-format
@@ -1853,7 +1847,7 @@ msgstr ""
 #, fuzzy
 #| msgid "  Frequency: %s\n"
 msgid "Frequency"
-msgstr "  Frekvencija: %s\n"
+msgstr "  Frekvencija: %s"
 
 #: modules/iwlist.py:295
 #, fuzzy, python-brace-format
@@ -1861,7 +1855,7 @@ msgstr "  Frekvencija: %s\n"
 msgid ""
 "{interface:<8.16}  no bit-rate information.\n"
 "\n"
-msgstr "Učitavanje informacija o bitreјtu..."
+msgstr "Učitavanje informacija o bitreјtu...\n"
 
 #: modules/iwlist.py:343
 #, fuzzy, python-brace-format
@@ -1869,7 +1863,7 @@ msgstr "Učitavanje informacija o bitreјtu..."
 msgid ""
 "{interface:<8.16}  no encryption keys information.\n"
 "\n"
-msgstr "Učitavanje informacija o enkripciji..."
+msgstr "Učitavanje informacija o enkripciji...\n"
 
 #: modules/iwlist.py:350
 msgid " bits"
@@ -1881,7 +1875,7 @@ msgstr ""
 msgid ""
 "{interface:<8.16}  no power management information.\n"
 "\n"
-msgstr "Dobijanje informacija o upravljanju napajanjem..."
+msgstr "Dobijanje informacija o upravljanju napajanjem...\n"
 
 #: modules/iwlist.py:474
 #, python-brace-format
@@ -2440,7 +2434,7 @@ msgstr ""
 #, fuzzy
 #| msgid "  Signal: %s\n"
 msgid "Signal: N/A"
-msgstr "  Signal: %s\n"
+msgstr "  Signal: %s"
 
 #: modules/monitor.py:77 modules/monitor.py:111
 msgid "Start"
@@ -2462,7 +2456,7 @@ msgstr "Pauza"
 #, fuzzy, python-brace-format
 #| msgid "  Quality: %s\n"
 msgid "Quality: {}%"
-msgstr "  Kvalitet: %s\n"
+msgstr "  Kvalitet: %s"
 
 #: modules/monitor.py:151 modules/monitor.py:177
 #, python-brace-format
@@ -2479,13 +2473,13 @@ msgstr "Interfejs"
 #, fuzzy, python-brace-format
 #| msgid "  ESSID: %s\n"
 msgid "ESSID: {}"
-msgstr "  ESSID: %s\n"
+msgstr "  ESSID: %s"
 
 #: modules/monitor.py:166
 #, fuzzy, python-brace-format
 #| msgid "🌐 IP: {ip}\n"
 msgid "IP: {}"
-msgstr "🌐 IP: {ip}\n"
+msgstr "🌐 IP: {ip}"
 
 #: modules/monitor.py:167
 #, python-brace-format
@@ -2496,7 +2490,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "  Quality: %s\n"
 msgid "Quality: {}% ({})"
-msgstr "  Kvalitet: %s\n"
+msgstr "  Kvalitet: %s"
 
 #: modules/monitor.py:191
 #, fuzzy
@@ -2522,7 +2516,7 @@ msgstr ""
 #, fuzzy
 #| msgid "  Quality: %s\n"
 msgid "Quality: N/A"
-msgstr "  Kvalitet: %s\n"
+msgstr "  Kvalitet: %s"
 
 #: modules/scanner.py:85 modules/speedtest_manager.py:76
 #: modules/speedtest_manager.py:107
@@ -2541,7 +2535,7 @@ msgstr "Skeniranje WiFi mreža..."
 #, fuzzy
 #| msgid "No WiFi interfaces found"
 msgid "No WiFi interfaces found\n"
-msgstr "Nije pronađen WiFi interfejs"
+msgstr "Nije pronađen WiFi interfejs\n"
 
 #: modules/scanner.py:144
 msgid ""
@@ -2553,7 +2547,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Scan error: "
 msgid "Scan error: {}\n"
-msgstr "Greška pri skeniranju: "
+msgstr "Greška pri skeniranju: \n"
 
 #: modules/scanner.py:163
 msgid "Scan error: "
@@ -2597,7 +2591,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No networks found"
 msgid "   No networks found with iwlist\n"
-msgstr "Mreže nisu pronađene"
+msgstr "Mreže nisu pronađene\n"
 
 #: modules/scanner.py:221
 msgid ""
@@ -2609,7 +2603,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "No networks found"
 msgid "   No networks found on {}\n"
-msgstr "Mreže nisu pronađene"
+msgstr "Mreže nisu pronađene\n"
 
 #: modules/scanner.py:246
 #, python-brace-format
@@ -2638,7 +2632,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No networks found"
 msgid "iwlist: No networks found\n"
-msgstr "Mreže nisu pronađene"
+msgstr "Mreže nisu pronađene\n"
 
 #: modules/scanner.py:408
 msgid ""
@@ -2660,7 +2654,7 @@ msgstr "❌ Greška pri preuzimanju: {}\n"
 #, fuzzy
 #| msgid "No networks found"
 msgid "pythonwifi: No networks found\n"
-msgstr "Mreže nisu pronađene"
+msgstr "Mreže nisu pronađene\n"
 
 #: modules/scanner.py:483
 #, python-brace-format
@@ -2706,7 +2700,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No WiFi interfaces found"
 msgid "   No WiFi interfaces found\n"
-msgstr "Nije pronađen WiFi interfejs"
+msgstr "Nije pronađen WiFi interfejs\n"
 
 #: modules/scanner.py:540
 msgid ""
@@ -2754,13 +2748,13 @@ msgstr ""
 #, fuzzy
 #| msgid "Disconnected from network"
 msgid "   1. Disconnect from current WiFi network\n"
-msgstr "Isključeno sa mreže"
+msgstr "Isključeno sa mreže\n"
 
 #: modules/scanner.py:560
 #, fuzzy
 #| msgid "Restart WiFi Interface"
 msgid "   2. Restart WiFi adapter\n"
-msgstr "Ponovo pokreni WiFi interfejs"
+msgstr "Ponovo pokreni WiFi interfejs\n"
 
 #: modules/scanner.py:561
 msgid "   3. Check if WiFi driver is installed\n"
@@ -2794,7 +2788,7 @@ msgstr ""
 #, fuzzy
 #| msgid "❌ Internet: No connection\n"
 msgid "No internet connection"
-msgstr "❌ Internet: Nije povezan\n"
+msgstr "❌ Internet: Nije povezan"
 
 #: modules/speedtest.py:46
 #, fuzzy
@@ -2881,7 +2875,7 @@ msgstr "Puna greška testa: {error}"
 #, fuzzy, python-brace-format
 #| msgid "Upload Speed: {upload}\n"
 msgid "Upload test: {result}"
-msgstr "Brzina slanja: {upload}\n"
+msgstr "Brzina slanja: {upload}"
 
 #: modules/speedtest.py:257
 msgid "Stable"
@@ -2946,7 +2940,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "🌐 IP: {ip}\n"
 msgid "Public IP: {ip}"
-msgstr "🌐 IP: {ip}\n"
+msgstr "🌐 IP: {ip}"
 
 #: modules/speedtest_manager.py:196
 #, python-brace-format
@@ -2957,7 +2951,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "🌐 IP: {ip}\n"
 msgid "ISP: {isp}"
-msgstr "🌐 IP: {ip}\n"
+msgstr "🌐 IP: {ip}"
 
 #: modules/speedtest_manager.py:202
 msgid "Public IP: Unable to determine"
@@ -3484,7 +3478,7 @@ msgstr "📶 Ping: {ping:.1f} ms\n"
 #, fuzzy
 #| msgid "Failed"
 msgid "Ping: Failed\n"
-msgstr "Nije uspelo"
+msgstr "Nije uspelo\n"
 
 #: modules/speedtest_simple.py:418
 #, fuzzy, python-brace-format
@@ -3508,7 +3502,7 @@ msgstr "⬆️ Otpremanje: {upload:.2f} Mbps\n"
 #, fuzzy
 #| msgid "Tool not available"
 msgid "Upload: Not available\n"
-msgstr "Alat nije dostupan"
+msgstr "Alat nije dostupan\n"
 
 #: modules/speedtest_simple.py:429
 msgid ""
@@ -3635,7 +3629,7 @@ msgstr ""
 #, fuzzy
 #| msgid "Excellent latency\n"
 msgid "Excellent"
-msgstr "Odlična latencija\n"
+msgstr "Odlična latencija"
 
 #: modules/tools.py:619
 msgid "Good"
