@@ -262,11 +262,14 @@ class WiFiSpeedGauge(Screen):
         try:
             with open(LAST_RESULT_FILE) as f:
                 last = json.load(f)
-            self["g_verdict"].setText(_("Last test ({date}): download {dl}, upload {ul}, ping {ping}").format(
-                date=last.get('date', '?'),
-                dl=engine.format_mbps(last.get('dl')),
-                ul=engine.format_mbps(last.get('ul')),
-                ping=("%.0f ms" % last['ping']) if last.get('ping') else "-"))
+            self["g_verdict"].setText(
+                _("Last test ({date}): download {dl}, upload {ul}, ping {ping}").format(
+                    date=last.get(
+                        'date', '?'), dl=engine.format_mbps(
+                        last.get('dl')), ul=engine.format_mbps(
+                        last.get('ul')), ping=(
+                        "%.0f ms" %
+                        last['ping']) if last.get('ping') else "-"))
             self._set_color("g_verdict", COLOR_DIM)
         except Exception:
             pass
@@ -359,8 +362,8 @@ class WiFiSpeedGauge(Screen):
                 self._status(_("Looking for the closest server..."), 2)
                 server, self.pings = engine.select_server(stop=self._stopped)
                 if server is None:
-                    self._ui(self._finish, None, None, None, None, None,
-                             _("No test server reachable: check the internet connection"))
+                    self._ui(self._finish, None, None, None, None, None, _(
+                        "No test server reachable: check the internet connection"))
                     return
             label = engine.server_label(server)
             self._ui(self["g_server"].setText, _("Server: {}").format(label))
@@ -374,7 +377,14 @@ class WiFiSpeedGauge(Screen):
 
             # 3. ping + jitter
             if self.cancelled:
-                return self._ui(self._finish, label, None, None, None, None, None)
+                return self._ui(
+                    self._finish,
+                    label,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None)
             self._status(_("Measuring ping and jitter..."), 6)
             pres = engine.measure_ping(server, count=10, stop=self._stopped)
             if pres.ok:
@@ -383,7 +393,14 @@ class WiFiSpeedGauge(Screen):
 
             # 4. download
             if self.cancelled:
-                return self._ui(self._finish, label, None, None, ping, jitter, None)
+                return self._ui(
+                    self._finish,
+                    label,
+                    None,
+                    None,
+                    ping,
+                    jitter,
+                    None)
             self.active_gauge = 'dl'
             self._status(_("Testing download..."), 10)
             res = engine.measure_download(
@@ -395,7 +412,8 @@ class WiFiSpeedGauge(Screen):
 
             # 5. upload
             if self.cancelled:
-                return self._ui(self._finish, label, dl, None, ping, jitter, None)
+                return self._ui(self._finish, label, dl,
+                                None, ping, jitter, None)
             if server.get('ul'):
                 self.active_gauge = 'ul'
                 self._status(_("Testing upload..."), 55)

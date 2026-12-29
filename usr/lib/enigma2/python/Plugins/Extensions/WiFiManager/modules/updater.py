@@ -99,7 +99,8 @@ class UpdateChecker(object):
                                           MessageBox.TYPE_YESNO)
         elif not silent:
             if version:
-                msg = _("WiFi Manager is up to date (version {}).").format(__version__)
+                msg = _("WiFi Manager is up to date (version {}).").format(
+                    __version__)
             else:
                 msg = _("Cannot check for updates: no connection to GitHub.")
             self.session.open(MessageBox, msg, MessageBox.TYPE_INFO, timeout=6)

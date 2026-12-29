@@ -31,11 +31,11 @@ multiplied; "center", "fill" etc. are kept. Images are drawn with
 scale="1", so the same files work at every resolution.
 """
 
+import re
 BASE_HEIGHT = 720        # the skins are written for HD
 TALLEST_SCREEN = 700     # height of the tallest screen in HD coordinates
 FIT_RATIO = 0.91         # room left for the title bar of the skin
 
-import re
 
 try:
     from enigma import getDesktop

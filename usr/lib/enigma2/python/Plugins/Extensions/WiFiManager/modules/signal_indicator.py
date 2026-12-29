@@ -236,7 +236,8 @@ def read_signal(ifname=None, qmax_cache=None, essid_reader=None,
         except Exception:
             essid = ''
 
-    connected = data['link'] > 0 or (dbm is not None and dbm < 0) or bool(essid)
+    connected = data['link'] > 0 or (
+        dbm is not None and dbm < 0) or bool(essid)
     if not connected:
         result['state'] = 'disconnected'
         return result
@@ -286,9 +287,11 @@ class _IwHelper(object):
             # struct iwreq is 32 bytes on 32 and 64 bit: pad the request
             res = fcntl.ioctl(self._sock.fileno(), SIOCGIWESSID,
                               req.ljust(64, b'\0'))
-            length = struct.unpack('16sPHH', res[:struct.calcsize('16sPHH')])[2]
+            length = struct.unpack('16sPHH',
+                                   res[:struct.calcsize('16sPHH')])[2]
             length = max(0, min(length, IW_ESSID_MAX_SIZE))
-            return buf.tobytes()[:length].decode('utf-8', 'ignore').strip('\x00')
+            return buf.tobytes()[:length].decode(
+                'utf-8', 'ignore').strip('\x00')
         except Exception:
             return ''
 

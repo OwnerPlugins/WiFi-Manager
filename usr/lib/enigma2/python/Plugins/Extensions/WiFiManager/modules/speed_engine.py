@@ -170,7 +170,13 @@ def _path_of(url):
 
 def _same_origin(a, b):
     pa, pb = urlsplit(a), urlsplit(b)
-    return (pa.scheme, pa.hostname, pa.port) == (pb.scheme, pb.hostname, pb.port)
+    return (
+        pa.scheme,
+        pa.hostname,
+        pa.port) == (
+        pb.scheme,
+        pb.hostname,
+        pb.port)
 
 
 def _is_cert_error(exc):
@@ -250,7 +256,7 @@ class PingResult(object):
         if not self.ok:
             return "%s: %s" % (self.server, self.error or "failed")
         return "%s: %.1f ms (jitter %.1f ms)" % (self.server, self.ping,
-                                                  self.jitter or 0)
+                                                 self.jitter or 0)
 
 
 # ---------------------------------------------------------------------------
@@ -383,7 +389,8 @@ def get_ip_info(server=None, timeout=6):
             if obj.get('org'):
                 text += " - " + obj['org']
             if obj.get('city') or obj.get('country'):
-                text += ", %s %s" % (obj.get('city', ''), obj.get('country', ''))
+                text += ", %s %s" % (obj.get('city', ''),
+                                     obj.get('country', ''))
             return text.strip()
         except Exception:
             continue
@@ -594,8 +601,8 @@ def _run(target, args, label, streams, duration, warmup, stop, progress,
         last = max(meter.last) if counted else 0
         seconds = last - meter.measure_from
     if counted == 0 or seconds < 0.5:
-        return SpeedResult(label,
-                           error=meter.errors[0] if meter.errors else "no data")
+        return SpeedResult(
+            label, error=meter.errors[0] if meter.errors else "no data")
 
     mbps = counted * 8 / seconds / 1000000.0
     return SpeedResult(label, mbps=mbps, megabytes=counted / 1000000.0,
