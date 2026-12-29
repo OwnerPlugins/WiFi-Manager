@@ -1075,7 +1075,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Error: {}"
 msgid "❌ Error: {}\n"
-msgstr "Σφάλμα: {}"
+msgstr "Σφάλμα: {}\n"
 
 #: modules/detailed_info.py:198
 msgid "📡 Interface Type: WIRELESS\n"
@@ -1113,7 +1113,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "TX Power"
 msgid "⚡ TX Power: {}\n"
-msgstr "Ισχύς μετάδοσης"
+msgstr "Ισχύς μετάδοσης\n"
 
 #: modules/detailed_info.py:233
 #, python-brace-format
@@ -1149,7 +1149,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Interface found: {}"
 msgid "🔧 Interface: {}\n"
-msgstr "Βρέθηκε διεπαφή: {}"
+msgstr "Βρέθηκε διεπαφή: {}\n"
 
 #: modules/detailed_info.py:269
 #, fuzzy, python-brace-format
@@ -1261,7 +1261,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No networks found - Press BLUE to rescan"
 msgid "No networks found or scan not supported\n"
-msgstr "Δεν βρέθηκαν δίκτυα - Πατήστε ΜΠΛΕ για νέα σάρωση"
+msgstr "Δεν βρέθηκαν δίκτυα - Πατήστε ΜΠΛΕ για νέα σάρωση\n"
 
 #: modules/detailed_info.py:403
 #, fuzzy, python-brace-format
@@ -1319,7 +1319,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Network Interface: {interface}"
 msgid "All Network Interfaces: {interfaces}\n"
-msgstr "Διεπαφή δικτύου: {interface}"
+msgstr "Διεπαφή δικτύου: {interface}\n"
 
 #: modules/diagnostics.py:126 modules/diagnostics.py:128
 #, fuzzy
@@ -1333,7 +1333,7 @@ msgstr "Δεν βρέθηκαν δίκτυα"
 msgid ""
 "Wireless Interfaces: {interfaces}\n"
 "\n"
-msgstr "Διεπαφή δικτύου: {interface}"
+msgstr "Διεπαφή δικτύου: {interface}\n"
 
 #: modules/diagnostics.py:133
 msgid "❌ CRITICAL: No WiFi interfaces detected!\n"
@@ -1386,13 +1386,13 @@ msgstr ""
 #, fuzzy
 #| msgid "No WiFi interfaces found"
 msgid "ℹ️  No USB WiFi adapters found\n"
-msgstr "Δεν βρέθηκαν διεπαφές WiFi"
+msgstr "Δεν βρέθηκαν διεπαφές WiFi\n"
 
 #: modules/diagnostics.py:254
 #, fuzzy, python-brace-format
 #| msgid "Status check failed: {}"
 msgid "❌ USB device check failed: {error}\n"
-msgstr "Αποτυχία ελέγχου κατάστασης: {}"
+msgstr "Αποτυχία ελέγχου κατάστασης: {}\n"
 
 #: modules/diagnostics.py:271
 #, python-brace-format
@@ -1408,7 +1408,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Network Interface: {interface}"
 msgid "✅ Interface {interface}: UP and active\n"
-msgstr "Διεπαφή δικτύου: {interface}"
+msgstr "Διεπαφή δικτύου: {interface}\n"
 
 #: modules/diagnostics.py:286
 #, python-brace-format
@@ -1419,7 +1419,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Network Interface: {interface}"
 msgid "❌ Interface {interface}: UNKNOWN STATE\n"
-msgstr "Διεπαφή δικτύου: {interface}"
+msgstr "Διεπαφή δικτύου: {interface}\n"
 
 #: modules/diagnostics.py:293
 #, python-brace-format
@@ -1430,13 +1430,13 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Network Interface: {interface}"
 msgid "❌ Interface {interface}: NOT FOUND\n"
-msgstr "Διεπαφή δικτύου: {interface}"
+msgstr "Διεπαφή δικτύου: {interface}\n"
 
 #: modules/diagnostics.py:298
 #, fuzzy, python-brace-format
 #| msgid "Status check failed: {}"
 msgid "❌ Interface check failed: {error}\n"
-msgstr "Αποτυχία ελέγχου κατάστασης: {}"
+msgstr "Αποτυχία ελέγχου κατάστασης: {}\n"
 
 #: modules/diagnostics.py:312
 #, python-brace-format
@@ -1451,7 +1451,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Status check failed: {}"
 msgid "   Driver check failed: {error}\n"
-msgstr "Αποτυχία ελέγχου κατάστασης: {}"
+msgstr "Αποτυχία ελέγχου κατάστασης: {}\n"
 
 #: modules/diagnostics.py:332
 #, fuzzy, python-brace-format
@@ -1656,7 +1656,7 @@ msgstr ""
 #, fuzzy
 #| msgid "  Frequency: %s\n"
 msgid "  Frequency:"
-msgstr "  Συχνότητα: %s\n"
+msgstr "  Συχνότητα: %s"
 
 #: modules/iwconfig.py:261
 msgid "Cell"
@@ -1682,7 +1682,7 @@ msgstr ""
 #, fuzzy, python-format
 #| msgid "  Quality: %s\n"
 msgid "Link Quality:%s/100  "
-msgstr "  Ποιότητα: %s\n"
+msgstr "  Ποιότητα: %s"
 
 #: modules/iwconfig.py:322
 #, python-format
@@ -1810,7 +1810,7 @@ msgstr ""
 #, fuzzy
 #| msgid "  Frequency: %s\n"
 msgid "Frequency"
-msgstr "  Συχνότητα: %s\n"
+msgstr "  Συχνότητα: %s"
 
 #: modules/iwlist.py:295
 #, fuzzy, python-brace-format
@@ -1818,7 +1818,7 @@ msgstr "  Συχνότητα: %s\n"
 msgid ""
 "{interface:<8.16}  no bit-rate information.\n"
 "\n"
-msgstr "Λήψη πληροφοριών ρυθμού μετάδοσης..."
+msgstr "Λήψη πληροφοριών ρυθμού μετάδοσης...\n"
 
 #: modules/iwlist.py:343
 #, fuzzy, python-brace-format
@@ -1826,7 +1826,7 @@ msgstr "Λήψη πληροφοριών ρυθμού μετάδοσης..."
 msgid ""
 "{interface:<8.16}  no encryption keys information.\n"
 "\n"
-msgstr "Λήψη πληροφοριών κρυπτογράφησης..."
+msgstr "Λήψη πληροφοριών κρυπτογράφησης...\n"
 
 #: modules/iwlist.py:350
 msgid " bits"
@@ -1838,7 +1838,7 @@ msgstr ""
 msgid ""
 "{interface:<8.16}  no power management information.\n"
 "\n"
-msgstr "Λήψη πληροφοριών διαχείρισης ενέργειας..."
+msgstr "Λήψη πληροφοριών διαχείρισης ενέργειας...\n"
 
 #: modules/iwlist.py:474
 #, python-brace-format
@@ -2341,7 +2341,7 @@ msgstr ""
 #, fuzzy
 #| msgid "  Signal: %s\n"
 msgid "Signal: N/A"
-msgstr "  Σήμα: %s\n"
+msgstr "  Σήμα: %s"
 
 #: modules/monitor.py:77 modules/monitor.py:111
 msgid "Start"
@@ -2363,7 +2363,7 @@ msgstr "Παύση"
 #, fuzzy, python-brace-format
 #| msgid "  Quality: %s\n"
 msgid "Quality: {}%"
-msgstr "  Ποιότητα: %s\n"
+msgstr "  Ποιότητα: %s"
 
 #: modules/monitor.py:151 modules/monitor.py:177
 #, python-brace-format
@@ -2380,7 +2380,7 @@ msgstr "Διεπαφή"
 #, fuzzy, python-brace-format
 #| msgid "  ESSID: %s\n"
 msgid "ESSID: {}"
-msgstr "  ESSID: %s\n"
+msgstr "  ESSID: %s"
 
 #: modules/monitor.py:166
 #, fuzzy, python-brace-format
@@ -2397,7 +2397,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "  Quality: %s\n"
 msgid "Quality: {}% ({})"
-msgstr "  Ποιότητα: %s\n"
+msgstr "  Ποιότητα: %s"
 
 #: modules/monitor.py:191
 #, fuzzy
@@ -2423,7 +2423,7 @@ msgstr ""
 #, fuzzy
 #| msgid "  Quality: %s\n"
 msgid "Quality: N/A"
-msgstr "  Ποιότητα: %s\n"
+msgstr "  Ποιότητα: %s"
 
 #: modules/scanner.py:85 modules/speedtest_manager.py:76
 #: modules/speedtest_manager.py:107
@@ -2442,7 +2442,7 @@ msgstr "Σάρωση για δίκτυα WiFi..."
 #, fuzzy
 #| msgid "No WiFi interfaces found"
 msgid "No WiFi interfaces found\n"
-msgstr "Δεν βρέθηκαν διεπαφές WiFi"
+msgstr "Δεν βρέθηκαν διεπαφές WiFi\n"
 
 #: modules/scanner.py:144
 msgid ""
@@ -2454,7 +2454,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Scan error: "
 msgid "Scan error: {}\n"
-msgstr "Σφάλμα σάρωσης: "
+msgstr "Σφάλμα σάρωσης: \n"
 
 #: modules/scanner.py:163
 msgid "Scan error: "
@@ -2498,7 +2498,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No networks found"
 msgid "   No networks found with iwlist\n"
-msgstr "Δεν βρέθηκαν δίκτυα"
+msgstr "Δεν βρέθηκαν δίκτυα\n"
 
 #: modules/scanner.py:221
 msgid ""
@@ -2510,7 +2510,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "No networks found"
 msgid "   No networks found on {}\n"
-msgstr "Δεν βρέθηκαν δίκτυα"
+msgstr "Δεν βρέθηκαν δίκτυα\n"
 
 #: modules/scanner.py:246
 #, python-brace-format
@@ -2539,7 +2539,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No networks found"
 msgid "iwlist: No networks found\n"
-msgstr "Δεν βρέθηκαν δίκτυα"
+msgstr "Δεν βρέθηκαν δίκτυα\n"
 
 #: modules/scanner.py:408
 msgid ""
@@ -2560,7 +2560,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No networks found"
 msgid "pythonwifi: No networks found\n"
-msgstr "Δεν βρέθηκαν δίκτυα"
+msgstr "Δεν βρέθηκαν δίκτυα\n"
 
 #: modules/scanner.py:483
 #, python-brace-format
@@ -2605,7 +2605,7 @@ msgstr ""
 #, fuzzy
 #| msgid "No WiFi interfaces found"
 msgid "   No WiFi interfaces found\n"
-msgstr "Δεν βρέθηκαν διεπαφές WiFi"
+msgstr "Δεν βρέθηκαν διεπαφές WiFi\n"
 
 #: modules/scanner.py:540
 msgid ""
@@ -2652,13 +2652,13 @@ msgstr ""
 #, fuzzy
 #| msgid "Connect to WiFi networks"
 msgid "   1. Disconnect from current WiFi network\n"
-msgstr "Σύνδεση σε δίκτυα WiFi"
+msgstr "Σύνδεση σε δίκτυα WiFi\n"
 
 #: modules/scanner.py:560
 #, fuzzy
 #| msgid "Restart WiFi Interface"
 msgid "   2. Restart WiFi adapter\n"
-msgstr "Επανεκκίνηση διεπαφής WiFi"
+msgstr "Επανεκκίνηση διεπαφής WiFi\n"
 
 #: modules/scanner.py:561
 msgid "   3. Check if WiFi driver is installed\n"
@@ -2676,7 +2676,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Connection error: {}"
 msgid "Diagnostic error: {}\n"
-msgstr "Σφάλμα σύνδεσης: {}"
+msgstr "Σφάλμα σύνδεσης: {}\n"
 
 #: modules/scanner.py:579
 msgid "Detailed view enabled - rescan to see details"
@@ -2780,7 +2780,7 @@ msgstr "Σφάλμα πλήρους ελέγχου: {error}"
 #, fuzzy, python-brace-format
 #| msgid "Upload Speed: {upload}\n"
 msgid "Upload test: {result}"
-msgstr "Ταχύτητα αποστολής: {upload}\n"
+msgstr "Ταχύτητα αποστολής: {upload}"
 
 #: modules/speedtest.py:265
 msgid "Stable"
@@ -3447,19 +3447,19 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "ISP: {isp}"
 msgid "IP: {ip}\n"
-msgstr "ISP: {isp}"
+msgstr "ISP: {isp}\n"
 
 #: modules/speedtest_simple.py:415
 #, fuzzy, python-brace-format
 #| msgid "Location: {city}, {country}"
 msgid "Location: {city}, {country}\n"
-msgstr "Τοποθεσία: {city}, {country}"
+msgstr "Τοποθεσία: {city}, {country}\n"
 
 #: modules/speedtest_simple.py:420
 #, fuzzy, python-brace-format
 #| msgid "ISP: {isp}"
 msgid "ISP: {isp}\n"
-msgstr "ISP: {isp}"
+msgstr "ISP: {isp}\n"
 
 #: modules/speedtest_simple.py:425
 #, fuzzy
@@ -3477,7 +3477,7 @@ msgstr ""
 #, fuzzy, python-brace-format
 #| msgid "Hostname: {hostname}"
 msgid "Name: {name}\n"
-msgstr "Όνομα host: {hostname}"
+msgstr "Όνομα host: {hostname}\n"
 
 #: modules/speedtest_simple.py:427
 #, python-brace-format
@@ -3490,7 +3490,7 @@ msgstr ""
 msgid ""
 "Host: {host}\n"
 "\n"
-msgstr "Όνομα host: {hostname}"
+msgstr "Όνομα host: {hostname}\n"
 
 #: modules/speedtest_simple.py:431
 msgid "📈 TEST RESULTS:\n"
@@ -3505,7 +3505,7 @@ msgstr ""
 #, fuzzy
 #| msgid "Failed"
 msgid "Ping: Failed\n"
-msgstr "Αποτυχία"
+msgstr "Αποτυχία\n"
 
 #: modules/speedtest_simple.py:438
 #, fuzzy, python-brace-format
@@ -3528,7 +3528,7 @@ msgstr ""
 #, fuzzy
 #| msgid "Tool not available"
 msgid "Upload: Not available\n"
-msgstr "Το εργαλείο δεν είναι διαθέσιμο"
+msgstr "Το εργαλείο δεν είναι διαθέσιμο\n"
 
 #: modules/speedtest_simple.py:449
 msgid ""
@@ -3587,7 +3587,7 @@ msgstr "Χαμηλή καθυστέρηση\n"
 #, fuzzy
 #| msgid "Latency test completed"
 msgid "❌ Latency test failed\n"
-msgstr "Ο έλεγχος καθυστέρησης ολοκληρώθηκε"
+msgstr "Ο έλεγχος καθυστέρησης ολοκληρώθηκε\n"
 
 #: modules/speedtest_simple.py:479
 #, fuzzy
@@ -3617,7 +3617,7 @@ msgstr "Χαμηλή ταχύτητα λήψης\n"
 #, fuzzy
 #| msgid "Download test completed"
 msgid "❌ Download test failed\n"
-msgstr "Ο έλεγχος λήψης ολοκληρώθηκε"
+msgstr "Ο έλεγχος λήψης ολοκληρώθηκε\n"
 
 #: modules/tools.py:202
 #, fuzzy, python-brace-format
