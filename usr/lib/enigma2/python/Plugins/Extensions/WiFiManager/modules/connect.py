@@ -4,8 +4,6 @@ import time
 import traceback
 import subprocess
 
-from json import dump
-from os.path import exists
 from re import IGNORECASE, search
 from twisted.internet import reactor, threads
 
@@ -25,19 +23,19 @@ from .tools import (
     open_virtual_keyboard,
     dbm_to_percent,
     group_networks,
-    wpa_network_block,
-    write_wpa_supplicant,
     format_signal_quality,
     get_current_connected_essid,
     get_interface_info,
     get_ip_address,
     get_wifi_interfaces,
     load_saved_networks,
+    save_networks,
     # parse_iwlist_detailed,
     scan_networks as tools_scan,
     # scan_networks_simple,
-    verify_connection,
 )
+from .link import (
+    address_of, connect, disconnect, forget, reload_enigma2_network)
 from .config import WiFiConfigScreen
 
 """
@@ -66,6 +64,10 @@ WEP_LIST = ["ASCII", "HEX"]
 
 
 class WiFiConnectZ(Screen):
+    # a closed screen loses its attributes: work that comes back later
+    # (scan, connection) finds this one
+    _closed = True
+
     skin = skin_page("""
         <widget name="network_list" position="40,88" size="1200,322" font="Regular;27" itemHeight="46" """ + LIST_LOOK + """ />
         <eLabel position="40,420" size="1200,2" backgroundColor="#00263445" />
@@ -75,6 +77,9 @@ class WiFiConnectZ(Screen):
     def __init__(self, session):
         self.list = []
         Screen.__init__(self, session)
+        self._closed = False
+        self._timers = []
+        self.onClose.append(self._on_close)
 
         self.session = session
         self.networks = []
@@ -121,8 +126,19 @@ class WiFiConnectZ(Screen):
         self.saved_networks = load_saved_networks(CONFIG_FILE, self.interface)
 
         self.check_current_connection()
-        reactor.callLater(1, self.force_initial_scan)
+        self._later(1, self.force_initial_scan)
         self["actions"] = self.normal_actions
+
+    def _on_close(self):
+        self._closed = True
+        for call in self._timers:
+            if call.active():
+                call.cancel()
+
+    def _later(self, seconds, function):
+        """reactor.callLater, cancelled when the screen closes"""
+        self._timers = [x for x in self._timers if x.active()]
+        self._timers.append(reactor.callLater(seconds, function))
 
     def do_nothing(self):
         print("[DEBUG] Button in pause")
@@ -186,14 +202,18 @@ class WiFiConnectZ(Screen):
         self["key_blue"].setText(_("Scanning..."))
         self["status"].setText(_("Scanning for networks..."))
 
+        interface = self.interface
+
         def do_scan():
             try:
-                return tools_scan(self.interface, detailed=True)
+                return tools_scan(interface, detailed=True)
             except Exception as e:
                 print(f"[DEBUG] Scan failed: {e}")
                 return []
 
         def scan_completed(networks):
+            if self._closed:
+                return
             self.is_scanning = False
             self["key_blue"].setText(_("Scan"))
             # one line per network name (strongest access point), sorted
@@ -201,6 +221,8 @@ class WiFiConnectZ(Screen):
             self.update_display_after_scan()
 
         def scan_failed(failure):
+            if self._closed:
+                return
             self.is_scanning = False
             self["key_blue"].setText(_("Scan"))
             self["status"].setText(_("Scan failed"))
@@ -333,17 +355,9 @@ class WiFiConnectZ(Screen):
 
             # Check if static IP is configured
             network_type = _("DHCP")
-            try:
-                if exists("/etc/enigma2/network.conf"):
-                    with open("/etc/enigma2/network.conf", 'r') as f:
-                        for line in f:
-                            if line.startswith('connection_type='):
-                                network_type = _(
-                                    "Static") if "static" in line else _("DHCP")
-                                break
-            except Exception as e:
-                print(e)
-                pass
+            net = address_of(essid, self.saved_networks.get(essid))
+            if net.get('type') == "static":
+                network_type = _("Static")
 
             status_msg = _("CONNECTED to: {essid}\nIP: {ip} | Network: {network_type}\nSignal: {quality} ({strength} dBm)\nPress OK for options").format(
                 essid=essid, ip=ip or _("No IP"), network_type=network_type, quality=signal_quality, strength=signal_strength)
@@ -367,20 +381,6 @@ class WiFiConnectZ(Screen):
             # driver without dBm: the quality % is already shown
             status_msg = status_msg.replace(" (- dBm)", "")
         self["status"].setText(status_msg)
-
-    def update_wpa_supplicant(self, essid, password, encryption):
-        """Write wpa_supplicant.<if>.conf for this network.
-
-        The key is stored as a 64-hex PSK (like wpa_passphrase): passwords
-        with quotes or other special characters no longer break the file.
-        """
-        try:
-            security = self._security_of(essid, encryption)
-            block = wpa_network_block(essid, password, security)
-            path = write_wpa_supplicant(self.interface, block)
-            print("[DEBUG] Updated %s for: %s" % (path, essid))
-        except Exception as e:
-            print("[DEBUG] Error updating wpa_supplicant: " + str(e))
 
     def _security_of(self, essid, default="WPA/WPA2"):
         """Security type seen in the scan for this network"""
@@ -450,26 +450,19 @@ class WiFiConnectZ(Screen):
 
         print("[DEBUG] GUI refresh completed")
 
-    def save_network_password(self, essid, password, encryption="WPA/WPA2"):
-        """Save network password to BOTH JSON and wpa_supplicant"""
+    def save_network_password(self, essid, password):
+        """Save the password; the other settings of the network stay"""
         try:
-            print("[DEBUG] Saving network to both systems: " + essid)
-
-            # Save to JSON
-            self.saved_networks[essid] = {
+            entry = dict(self.saved_networks.get(essid) or {})
+            entry.update({
                 'password': password,
-                'encryption': encryption,
+                'encryption': self._security_of(
+                    essid, entry.get('encryption', "WPA/WPA2")),
                 'timestamp': time.time(),
                 'interface': self.interface
-            }
-            with open(CONFIG_FILE, 'w') as f:
-                dump(self.saved_networks, f, indent=2)
-
-            # Also update wpa_supplicant
-            self.update_wpa_supplicant(essid, password, encryption)
-
-            print("[DEBUG] Network saved successfully")
-
+            })
+            self.saved_networks[essid] = entry
+            save_networks(self.saved_networks, CONFIG_FILE)
         except Exception as e:
             print("[DEBUG] Error saving network: " + str(e))
 
@@ -481,225 +474,40 @@ class WiFiConnectZ(Screen):
             essid, "***" if password else "EMPTY"))
         return password
 
-    def get_current_connected_essid(self):
-        """Semplificato - usa tools.py"""
-        return get_current_connected_essid(self.interface)
-
-    def verify_connectionp(self, essid):
-        """Semplificato - usa tools.py"""
-        return verify_connection(self.interface, essid)
-
-    def handle_connect_after_password(self, answer, callback):
-        """Handle connection after password entry"""
-        if answer:
-            self.execute_connection_with_callback(None)
-
-    def handle_connect_after_config(self, answer, callback):
-        """Handle connection after configuration"""
-        if answer:
-            self.execute_connection_with_callback(None)
-
-    def connect_to_open_network_thread(self):
-        try:
-            essid = self.current_network.get('essid')
-
-            # Disconnect first
-            subprocess.run(['iwconfig', self.interface, 'essid', 'off'],
-                           capture_output=True, timeout=5)
-            time.sleep(1)
-
-            # Connect to open network
-            # list of arguments, no shell: a network name like
-            # 'x"; reboot; "' cannot run commands
-            result = subprocess.run(
-                ['iwconfig', self.interface, 'essid', essid],
-                capture_output=True,
-                text=True,
-                timeout=30
-            )
-
-            if result.returncode == 0:
-                dhcp_success = False
-
-                for dhcp_client in ['dhcpcd', 'udhcpc', 'dhclient']:
-                    try:
-                        if dhcp_client == 'dhcpcd':
-                            result = subprocess.run(
-                                ['dhcpcd', self.interface],
-                                capture_output=True,
-                                text=True,
-                                timeout=15
-                            )
-                        elif dhcp_client == 'udhcpc':
-                            result = subprocess.run(
-                                ['udhcpc', '-i', self.interface, '-t', '5', '-n'],
-                                capture_output=True,
-                                text=True,
-                                timeout=15
-                            )
-                        elif dhcp_client == 'dhclient':
-                            result = subprocess.run(
-                                ['dhclient', self.interface, '-v'],
-                                capture_output=True,
-                                text=True,
-                                timeout=15
-                            )
-
-                        if result.returncode == 0:
-                            dhcp_success = True
-                            break
-                    except Exception as e:
-                        print(e)
-                        continue
-
-                time.sleep(3)
-                return self.verify_connectionp(essid) and dhcp_success
-            else:
-                return False
-
-        except Exception as e:
-            print("[DEBUG] Open network connection error: {}".format(e))
-            return False
-
-    def connect_with_saved_config_thread(self, essid, password=None):
-        """Connect using saved configuration - IN THREAD"""
-        try:
-            # the config file must contain THIS network (it could still hold
-            # the previous one): rewrite it with the saved password
-            if password:
-                self.update_wpa_supplicant(essid, password, None)
-
-            # Stop any existing connections
-            subprocess.run(['killall', 'wpa_supplicant'],
-                           capture_output=True, timeout=5)
-            subprocess.run(['killall', 'dhclient'],
-                           capture_output=True, timeout=5)
-            subprocess.run(['killall', 'dhcpcd'],
-                           capture_output=True, timeout=5)
-            time.sleep(2)
-
-            # Start wpa_supplicant with saved config
-            config_file = f"/etc/wpa_supplicant.{self.interface}.conf"
-            if not exists(config_file):
-                return False
-
-            cmd = [
-                'wpa_supplicant',
-                '-B',
-                '-i',
-                self.interface,
-                '-c',
-                config_file]
-            result = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=10)
-
-            if result.returncode != 0:
-                return False
-
-            # Wait for association
-            time.sleep(3)
-
-            # Try multiple DHCP clients
-            dhcp_success = False
-            for dhcp_client in ['dhcpcd', 'udhcpc', 'dhclient']:
-                try:
-                    print("[DEBUG] Trying DHCP client: " + dhcp_client)
-                    if dhcp_client == 'dhcpcd':
-                        result = subprocess.run(
-                            ['dhcpcd', self.interface], capture_output=True, text=True, timeout=15)
-                    elif dhcp_client == 'udhcpc':
-                        result = subprocess.run(['udhcpc',
-                                                 '-i',
-                                                 self.interface,
-                                                 '-t',
-                                                 '5',
-                                                 '-n'],
-                                                capture_output=True,
-                                                text=True,
-                                                timeout=15)
-                    elif dhcp_client == 'dhclient':
-                        result = subprocess.run(
-                            ['dhclient', self.interface, '-v'], capture_output=True, text=True, timeout=15)
-
-                    if result.returncode == 0:
-                        dhcp_success = True
-                        break
-                except Exception as e:
-                    print(e)
-                    continue
-
-            # Verify connection
-            time.sleep(2)
-            return self.verify_connectionp(essid) and dhcp_success
-
-        except Exception as e:
-            print(f"[DEBUG] Connection error: {e}")
-            return False
-
-    def execute_connection(self):
-        """Make connection in separate thread to avoid GUI freeze"""
-        if self.is_connecting:
+    def execute_connection(self, message=False):
+        """Connect in a thread: it takes 10-60 seconds"""
+        if self.is_connecting or not self.current_network:
             return
-
         self.is_connecting = True
+        interface = self.interface
         essid = self.current_network.get('essid')
+        entry = dict(self.saved_networks.get(essid) or {})
+        security = self._security_of(essid, entry.get('encryption', ""))
         self["status"].setText(_("Connecting to %s...") % essid)
 
-        def connect_thread():
-            try:
-                if self.current_network.get('encryption'):
-                    saved_password = self.get_saved_password(essid)
-                    return self.connect_with_saved_config_thread(
-                        essid, saved_password)
-                else:
-                    return self.connect_to_open_network_thread()
-            except Exception as e:
-                print(f"[DEBUG] Connection error in thread: {e}")
-                return False
-            finally:
-                self.is_connecting = False
-
-        def connect_callback(success):
+        def finished(success):
+            if success:
+                reload_enigma2_network()
+            if self._closed:
+                return
+            self.is_connecting = False
+            self.refresh_after_connection()
             if success:
                 self["status"].setText(_("Connected to %s") % essid)
-                self.refresh_after_connection()
             else:
                 self["status"].setText(_("Failed to connect to %s") % essid)
-            self.update_button_labels()
+            if message:
+                self.show_message(
+                    _("Connected successfully!") if success
+                    else _("Connection failed!"))
 
-        threads.deferToThread(connect_thread).addCallback(connect_callback)
+        def failed(failure):
+            print("[WiFiConnectZ] connection error: %s" % failure.value)
+            finished(False)
 
-    def execute_connection_with_callback(self, callback):
-        """Execute connection with network configuration"""
-        def connection_finished(success):
-            if success:
-                # Apply network configuration ONLY after successful WiFi
-                # connection
-                self.apply_network_configuration()
-                self.show_message(_("Connected successfully!"))
-            else:
-                self.show_message(_("Connection failed!"))
-            self.refresh_after_connection()
-
-        if self.is_connecting:
-            return
-        self.is_connecting = True
-        essid = self.current_network.get('essid')
-        self["status"].setText(_("Connecting to %s...") % essid)
-
-        def work():
-            try:
-                if self.current_network.get('encryption'):
-                    return self.connect_with_saved_config_thread(
-                        essid, self.get_saved_password(essid))
-                return self.connect_to_open_network_thread()
-            finally:
-                self.is_connecting = False
-
-        # in a thread: it takes 10-50 s and used to freeze the receiver
-        d = threads.deferToThread(work)
-        d.addCallback(connection_finished)
-        d.addErrback(lambda failure: connection_finished(False))
+        d = threads.deferToThread(connect, interface, essid, entry, security)
+        d.addCallbacks(finished, failed)
+        d.addErrback(lambda f: print("[WiFiConnectZ] %s" % f.value))
 
     def open_configuration_with_callback(self, callback):
         """Open configuration and return to callback - FIXED"""
@@ -720,30 +528,26 @@ class WiFiConnectZ(Screen):
                 return
 
             saved_config = self.saved_networks.get(essid, {})
-            print("[DEBUG] Saved config:", saved_config)
 
             network_info = {
                 'essid': essid,
                 'encryption': saved_config.get('encryption', 'WPA/WPA2'),
-                'password': saved_config.get('password', '')
+                'password': saved_config.get('password', ''),
+                'hidden': saved_config.get('hidden', False),
+                'wep_ascii': saved_config.get('wep_ascii', True),
+                'network': address_of(essid, saved_config)
             }
+            if not saved_config:
+                # never saved: what the scan saw
+                seen = self._security_of(essid)
+                network_info['encryption'] = (
+                    'Unencrypted' if seen == "Open" else seen)
 
-            def config_callback(result):
-                print("[DEBUG] Configuration callback, result:", result)
+            def config_callback(result=None):
+                # the settings already connected, if asked
                 self.refresh_after_configuration()
-
-                if result:
-                    self.session.openWithCallback(
-                        lambda answer: self.handle_connect_after_config(
-                            answer,
-                            callback),
-                        MessageBox,
-                        _("WiFi and network configuration saved for %s\n\nConnect now?") %
-                        essid,
-                        MessageBox.TYPE_YESNO)
-                else:
-                    if callback:
-                        callback()
+                if callback:
+                    callback()
 
             print("[DEBUG] Opening WiFiConfigScreen...")
             self.session.openWithCallback(
@@ -766,10 +570,16 @@ class WiFiConnectZ(Screen):
                 essid = self.current_network.get('essid')
                 self.save_network_password(essid, password)
 
+                self.update_network_list()
+
+                def answered(answer):
+                    if answer:
+                        self.execute_connection(message=True)
+
                 self.session.openWithCallback(
-                    lambda answer: self.handle_connect_after_password(
-                        answer, callback), MessageBox, _("Password saved for %s\n\nConnect now?") %
-                    essid, MessageBox.TYPE_YESNO)
+                    answered, MessageBox,
+                    _("Password saved for %s\n\nConnect now?") % essid,
+                    MessageBox.TYPE_YESNO)
             else:
                 if callback:
                     callback()
@@ -782,86 +592,19 @@ class WiFiConnectZ(Screen):
             # prefill with the saved password, if any
             text=self.get_saved_password(essid) or "")
 
-    def apply_network_configuration(self):
-        """Applica configurazione network da /etc/enigma2/network.conf"""
-        try:
-            config_file = "/etc/enigma2/network.conf"
-            if not exists(config_file):
-                print("[DEBUG] No network configuration found")
-                return
-
-            # Leggi configurazione
-            config_data = {}
-            with open(config_file, 'r') as f:
-                for line in f:
-                    line = line.strip()
-                    if line and not line.startswith('#') and '=' in line:
-                        key, value = line.split('=', 1)
-                        config_data[key] = value
-
-            # Applica configurazione
-            if config_data.get('connection_type') == 'static':
-                ip = config_data.get('ip', '')
-                netmask = config_data.get('netmask', '')
-                gateway = config_data.get('gateway', '')
-
-                if ip and netmask:
-                    subprocess.run(['ifconfig', self.interface, ip,
-                                    'netmask', netmask], timeout=10)
-
-                if gateway:
-                    subprocess.run(['route', 'add', 'default', 'gw', gateway,
-                                    self.interface], timeout=10)
-
-                # Applica DNS
-                dns1 = config_data.get('dns1', '')
-                dns2 = config_data.get('dns2', '')
-                if dns1 or dns2:
-                    dns_content = ""
-                    if dns1:
-                        dns_content += f"nameserver {dns1}\n"
-                    if dns2:
-                        dns_content += f"nameserver {dns2}\n"
-
-                    with open("/etc/resolv.conf", "w") as f:
-                        f.write(dns_content)
-
-                print("[DEBUG] Static network configuration applied")
-            else:
-                # DHCP: the address was already requested by the connection
-                # thread (dhcpcd/udhcpc/dhclient), nothing else to do
-                print("[DEBUG] DHCP configuration: already applied")
-
-        except Exception as e:
-            print(f"[DEBUG] Error applying network configuration: {e}")
-
     def disconnect_from_network(self):
         """Disconnect from current network - IN THREAD"""
-        def disconnect_thread():
-            try:
-                for cmd in (['killall', 'wpa_supplicant'],
-                            ['killall', 'dhclient'],
-                            ['killall', 'udhcpc'],
-                            ['iwconfig', self.interface, 'essid', 'off'],
-                            ['ip', 'link', 'set', self.interface, 'down'],
-                            ['ip', 'link', 'set', self.interface, 'up']):
-                    subprocess.run(cmd, capture_output=True, timeout=5)
-
-                return True
-
-            except Exception as e:
-                print("[DEBUG] Disconnect error: {}".format(e))
-                return False
-
-        def disconnect_callback(success):
+        def finished(success):
+            if self._closed:
+                return
             if success:
-                self["status"].setText(_("Disconnected"))
                 self.refresh_after_connection()
+                self["status"].setText(_("Disconnected"))
             else:
                 self["status"].setText(_("Error disconnecting"))
 
-        threads.deferToThread(disconnect_thread).addCallback(
-            disconnect_callback)
+        d = threads.deferToThread(disconnect, self.interface)
+        d.addCallbacks(finished, lambda failure: finished(False))
 
     def forget_network_with_callback(self, callback):
         """Forget network and return to callback - FIXED"""
@@ -876,7 +619,7 @@ class WiFiConnectZ(Screen):
             )
 
         self.forget_network()
-        reactor.callLater(0.5, forget_finished)
+        self._later(0.5, forget_finished)
 
     def forget_network(self):
         """Forget saved network - removes ALL fields"""
@@ -884,15 +627,15 @@ class WiFiConnectZ(Screen):
             return
 
         essid = self.current_network.get('essid')
-        if essid in self.saved_networks:
-            del self.saved_networks[essid]  # Remove entire entry
-            try:
-                with open(CONFIG_FILE, 'w') as f:
-                    dump(self.saved_networks, f, indent=2)
-                self.show_message(_("Forgotten network: {}").format(essid))
-                self.update_network_list()
-            except Exception as e:
-                self.show_message(_("Error: {}").format(str(e)))
+        try:
+            if self.saved_networks.pop(essid, None) is not None:
+                save_networks(self.saved_networks, CONFIG_FILE)
+            # also out of the file used at the start of the receiver
+            forget(self.interface, essid)
+            reload_enigma2_network()
+            self.update_network_list()
+        except Exception as e:
+            self.show_message(_("Error: {}").format(str(e)))
 
     def show_current_connection_status(self):
         """Show current connection status"""
@@ -1127,7 +870,7 @@ class WiFiConnectZ(Screen):
                         # Fallback: update status instead
                         self["status"].setText(message)
 
-                reactor.callLater(0.1, show_msg)
+                self._later(0.1, show_msg)
         except Exception as e:
             print(f"[DEBUG] Error in show_message: {e}")
             # Fallback: update status instead

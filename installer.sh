@@ -1,7 +1,7 @@
 #!/bin/bash
 
-version='1.8'
-changelog='- New full screen layout with much larger texts\n- Settings: large list, password and WEP rows follow the encryption chosen\n- New About icon'
+version='1.9'
+changelog='- Saved networks keep password and static IP, connection kept after a restart, tools no longer block the receiver'
 
 TMPPATH=/tmp/WiFiManager-install
 FILEPATH=/tmp/WiFiManager-main.tar.gz

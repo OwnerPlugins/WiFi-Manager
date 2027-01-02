@@ -51,13 +51,13 @@ def Plugins(**kwargs):
 # │   ├── flags.py             # Diagnostic
 # │   ├── iwlibs.py            # Diagnostic
 # │   ├── iwconfig.py          # Utilities
-# │   ├── iwlist.py            # Utilities
+# │   ├── link.py              # Connection, static IP, after a restart
 # │   ├── connect.py           # Connect to
 # │   ├── speedtest_managerpy  # Utilities
 # │   ├── speedtest.py         # Connect to
 # │   ├── speedtest_simple.py  # Connect to
 # │   ├── detailed_info.py     # Detailed info
-# │   ├── iwlist_tools.py      # Not Used
+# │   ├── iwlist_tools.py      # Advanced tools
 # │   └── tools.py             # Utilities
 # ├── locale
 # │   ├── WiFiManager.pot

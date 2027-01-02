@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+import os
 import time
 import subprocess
 from json import load, dump
@@ -43,25 +44,6 @@ def open_virtual_keyboard(session, callback, title, text=""):
         session.openWithCallback(
             callback, InputBox, title=title, text=text or "",
             windowTitle=title)
-
-
-def verify_connection(interface, essid):
-    """Verify connection to network"""
-    try:
-        result = subprocess.run(
-            ['iwconfig', interface],
-            capture_output=True,
-            text=True)
-        if f'ESSID:"{essid}"' in result.stdout:
-            ip_result = subprocess.run(
-                ['ip', 'addr', 'show', interface],
-                capture_output=True,
-                text=True)
-            return 'inet ' in ip_result.stdout
-        return False
-    except Exception as e:
-        print(e)
-        return False
 
 
 def is_interface_up(interface):
@@ -789,31 +771,42 @@ def format_signal_quality(quality_data):
     return _("{} ({:.0f}%)").format(_('Very Poor'), quality)
 
 
+SAVED_NETWORKS_FILE = "/etc/wifi_saved_networks.json"
+
+
 def load_saved_networks(config_file=None, interface=None):
     """Load saved networks from file"""
+    config_file = config_file or SAVED_NETWORKS_FILE
     try:
-        # If config_file is not specified, use the default one
-        if config_file is None:
-            config_file = "/etc/wifi_saved_networks.json"
-
         if exists(config_file):
+            os.chmod(config_file, 0o600)    # it holds the WiFi passwords
             with open(config_file, 'r') as f:
                 networks = load(f)
-                if networks:
-                    return networks
+            # also when empty: the last network was forgotten on purpose
+            return networks if isinstance(networks, dict) else {}
 
-        # Fallback to wpa_supplicant if interface is provided
+        # First time: take the network Enigma2 already uses
         if interface:
             wpa_file = f"/etc/wpa_supplicant.{interface}.conf"
             if exists(wpa_file):
                 networks = parse_wpa_supplicant(wpa_file, interface)
                 if networks:
-                    with open(config_file, 'w') as f:
-                        dump(networks, f, indent=2)
+                    save_networks(networks, config_file)
                     return networks
     except Exception as e:
         print(f"Error loading saved networks: {e}")
     return {}
+
+
+def save_networks(networks, config_file=None):
+    """Write the saved networks, readable only by the system"""
+    config_file = config_file or SAVED_NETWORKS_FILE
+    part = config_file + ".part"
+    fd = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        dump(networks, f, indent=2)
+    os.chmod(part, 0o600)
+    os.rename(part, config_file)
 
 
 def test_ping(host="8.8.8.8", count=3, timeout=5, debug=False):
@@ -1043,11 +1036,9 @@ def write_wpa_supplicant(interface, block):
               "eapol_version=1\n"
               "fast_reauth=1\n"
               "ap_scan=1\n")
-    with open(path, "w") as f:
+    # only the system may read it: it contains the WiFi key
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
         f.write(header + block)
-    try:
-        import os
-        os.chmod(path, 0o600)         # contains the WiFi key
-    except Exception:
-        pass
+    os.chmod(path, 0o600)
     return path

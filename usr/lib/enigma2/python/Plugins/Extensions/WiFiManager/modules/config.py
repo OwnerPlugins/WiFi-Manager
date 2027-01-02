@@ -2,6 +2,9 @@
 
 import subprocess
 from re import search
+from time import time
+
+from twisted.internet import threads
 
 from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
@@ -13,9 +16,9 @@ from Components.config import ConfigIP, ConfigSubsection, ConfigText, ConfigYesN
 
 from . import _
 from .skin_scale import CONFIG_LOOK, skin_page
-from .tools import (open_virtual_keyboard, wpa_network_block,
-                    write_wpa_supplicant, get_current_connected_essid,
-                    load_saved_networks)
+from .link import address_of, connect, reload_enigma2_network
+from .tools import (open_virtual_keyboard, get_current_connected_essid,
+                    load_saved_networks, save_networks)
 """
 #########################################################
 #                                                       #
@@ -51,6 +54,8 @@ NETWORK_CONFIGS = [
 
 
 class WiFiConfigScreen(Screen, ConfigListScreen):
+    _closed = True      # see WiFiConnectZ
+
     skin = skin_page("""
         <widget name="config" position="40,88" size="1200,552" """ + CONFIG_LOOK + """ />
     """, keys=("red", "green", "yellow", "blue"), hint="OK / TXT: keyboard")
@@ -58,6 +63,9 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
     def __init__(self, session, iface='wlan0', network_info=None):
         Screen.__init__(self, session)
 
+        self._closed = False
+        self._connecting = False
+        self.onClose.append(self._on_close)
         self.session = session
         self.iface = iface
 
@@ -78,12 +86,14 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
         self.wifi_config.essid = ConfigText(
             default=self.network_info.get(
                 'essid', ''), fixed_size=False)
-        self.wifi_config.hiddenessid = ConfigYesNo(default=False)
+        self.wifi_config.hiddenessid = ConfigYesNo(
+            default=bool(self.network_info.get('hidden')))
         self.wifi_config.encryption = ConfigSelection(
             MODE_LIST, default=self.network_info.get(
                 'encryption', 'WPA/WPA2'))
         self.wifi_config.wepkeytype = ConfigSelection(
-            WEP_LIST, default="ASCII")
+            WEP_LIST,
+            default="ASCII" if self.network_info.get('wep_ascii', True) else "HEX")
         self.wifi_config.psk = ConfigPassword(
             default=self.network_info.get(
                 'password', ''), fixed_size=False)
@@ -95,6 +105,8 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
         self.wifi_config.gateway = ConfigIP(default=[192, 168, 1, 1])
         self.wifi_config.dns1 = ConfigIP(default=[8, 8, 8, 8])
         self.wifi_config.dns2 = ConfigIP(default=[8, 8, 4, 4])
+
+        self._show_address(self.network_info.get('network'))
 
         # ADVANCED SETTINGS (dalla classe WiFiConfig originale)
         self.wifi_config.interface = ConfigSelection(
@@ -201,6 +213,49 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
         if not network_info:
             self.load_current_settings()
             self.prefill_current_network()
+
+    def _on_close(self):
+        self._closed = True
+
+    def _show_address(self, net):
+        """Put the address saved for the network in the settings"""
+        if not net:
+            return
+
+        def numbers(text):
+            parts = [int(x) for x in text.split(".")]
+            if len(parts) != 4 or not all(0 <= x <= 255 for x in parts):
+                raise ValueError(text)
+            return parts
+
+        cfg = self.wifi_config
+        if net.get('type') == "static":
+            dns = list(net.get('dns') or []) + ["0.0.0.0", "0.0.0.0"]
+            for element, text in ((cfg.ip, net.get('ip')),
+                                  (cfg.netmask, net.get('netmask')),
+                                  (cfg.gateway, net.get('gateway') or "0.0.0.0"),
+                                  (cfg.dns1, dns[0]), (cfg.dns2, dns[1])):
+                try:
+                    element.value = numbers(text)
+                except (ValueError, AttributeError):
+                    print("[WiFiConfig] bad address ignored")
+        cfg.connection_type.value = (
+            "static" if net.get('type') == "static" else "dhcp")
+
+    def _address(self):
+        """The address settings as they are saved with the network"""
+        cfg = self.wifi_config
+        if cfg.connection_type.value != "static":
+            return {'type': "dhcp"}
+
+        def text(element):
+            return ".".join(str(x) for x in element.value)
+
+        return {
+            'type': "static", 'ip': text(cfg.ip), 'netmask': text(cfg.netmask),
+            'gateway': text(cfg.gateway),
+            'dns': [text(x) for x in (cfg.dns1, cfg.dns2)
+                    if text(x) != "0.0.0.0"]}
 
     def configChanged(self, configElement=None):
         """Handle configuration changes"""
@@ -336,10 +391,11 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
         except Exception as e:
             print(f"[WiFiConfig] Error loading settings: {e}")
 
-    def apply_advanced_settings(self):
-        try:
+    def advanced_commands(self):
+        """The commands of the advanced settings (none in basic mode)"""
+        commands = []
+        if self.advanced_mode:
             ifname = self.wifi_config.interface.value
-            commands = []
 
             if self.wifi_config.mode.value != "auto":
                 commands.append(
@@ -368,57 +424,7 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
             if self.wifi_config.rate.value != "auto":
                 commands.append(['iwconfig', ifname, 'rate',
                                  self.wifi_config.rate.value + 'M'])
-
-            success_count = 0
-            failed_commands = []
-
-            for cmd in commands:
-                try:
-                    result = subprocess.run(
-                        cmd, capture_output=True, text=True, timeout=10)
-                    if result.returncode == 0:
-                        success_count += 1
-                        print(
-                            "[WiFiConfig] Command successful: {}".format(cmd))
-                    else:
-                        failed_commands.append(
-                            "{}: {}".format(
-                                cmd, result.stderr.strip()))
-                        print(
-                            "[WiFiConfig] Command failed: {} - {}".format(cmd, result.stderr))
-                except subprocess.TimeoutExpired:
-                    failed_commands.append("{}: Timeout".format(cmd))
-                    print("[WiFiConfig] Command timeout: {}".format(cmd))
-                except Exception as e:
-                    failed_commands.append("{}: {}".format(cmd, str(e)))
-                    print("[WiFiConfig] Error executing {}: {}".format(cmd, e))
-
-            # Mostra il risultato all'utente
-            if success_count > 0 or failed_commands:
-                if success_count > 0:
-                    message = _("WiFi settings applied successfully\n\n")
-                    message += _("Applied: {} commands\n").format(success_count)
-                    if failed_commands:
-                        message += _("Failed: {} commands").format(len(failed_commands))
-                    self.session.open(
-                        MessageBox, message, MessageBox.TYPE_INFO)
-                else:
-                    message = _(
-                        "No settings were applied\n\nFailed commands:\n")
-                    message += "\n".join(failed_commands[:3])
-                    self.session.open(
-                        MessageBox, message, MessageBox.TYPE_WARNING)
-
-            return success_count, failed_commands
-
-        except Exception as e:
-            print("[WiFiConfig] Error in apply_advanced_settings: {}".format(e))
-            self.session.open(
-                MessageBox,
-                _("Error applying advanced settings: {}").format(
-                    str(e)),
-                MessageBox.TYPE_ERROR)
-            return 0, [str(e)]
+        return commands
 
     def buildConfigList(self):
         """Build configuration list with basic/advanced/network sections"""
@@ -561,67 +567,86 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
         self.close(None)
 
     def save_and_connect(self):
-        """Save configuration and connect"""
+        """Save the network, then connect to it (in a thread)"""
+        if self._connecting:
+            return
+        cfg = self.wifi_config
+        essid = cfg.essid.value
+        encryption = cfg.encryption.value
+        password = "" if encryption == "Unencrypted" else cfg.psk.value
+        error = None
+        if not essid:
+            error = _("Please enter a network name")
+        elif encryption != "Unencrypted" and not password:
+            error = _("Please enter a password")
+        elif encryption.startswith("WPA") and not 8 <= len(password) <= 64:
+            error = _("The WiFi password must have 8 to 63 characters")
+        if error:
+            self.session.open(MessageBox, error, MessageBox.TYPE_ERROR)
+            return
+
+        ifname = cfg.interface.value or self.iface
+        entry = {
+            'password': password,
+            'encryption': encryption,
+            'hidden': cfg.hiddenessid.value,
+            'wep_ascii': cfg.wepkeytype.value == "ASCII",
+            'network': self._address(),
+            'timestamp': time(),
+            'interface': ifname}
         try:
-            # Validate input
-            if not self.wifi_config.essid.value:
-                self.session.open(
-                    MessageBox,
-                    _("Please enter a network name"),
-                    MessageBox.TYPE_ERROR)
-                return
-
-            if self.wifi_config.encryption.value != "Unencrypted" and not self.wifi_config.psk.value:
-                self.session.open(
-                    MessageBox,
-                    _("Please enter a password"),
-                    MessageBox.TYPE_ERROR)
-                return
-
-            # Write wpa_supplicant configuration
-            self.write_wpa_supplicant_config()
-
-            # Write network configuration
-            self.write_network_config()
-
-            # Apply advanced settings if in advanced mode
-            if self.advanced_mode:
-                self.apply_advanced_settings()
-
-            # Return success
-            self.close(True)
-
+            networks = load_saved_networks(interface=ifname)
+            networks[essid] = entry
+            save_networks(networks)
         except Exception as e:
-            print("Error saving configuration: " + str(e))
+            self.session.open(
+                MessageBox, _("Error: {}").format(e), MessageBox.TYPE_ERROR)
+            return
 
-    def write_network_config(self):
-        """Scrive configurazione network autonoma per Enigma2"""
-        try:
-            config_file = "/etc/enigma2/network.conf"
+        commands = self.advanced_commands()
+        self._connecting = True
+        self["key_green"].setText(_("Connecting..."))
+        self.setTitle(_("Connecting to %s...") % essid)
 
-            config_lines = [
-                "# Network configuration for {}".format(
-                    self.wifi_config.essid.value), "[network]", "connection_type={}".format(
-                    self.wifi_config.connection_type.value), ]
+        def work():
+            failed = []
+            for cmd in commands:
+                try:
+                    result = subprocess.run(
+                        cmd, capture_output=True, text=True, timeout=10)
+                    if result.returncode != 0:
+                        failed.append("%s: %s" % (
+                            " ".join(cmd), result.stderr.strip()))
+                except Exception as e:
+                    failed.append("%s: %s" % (" ".join(cmd), e))
+            return connect(ifname, essid, entry, encryption), failed
 
-            if self.wifi_config.connection_type.value == "static":
-                config_lines.extend([
-                    "ip={}".format(".".join(str(x) for x in self.wifi_config.ip.value)),
-                    "netmask={}".format(".".join(str(x) for x in self.wifi_config.netmask.value)),
-                    "gateway={}".format(".".join(str(x) for x in self.wifi_config.gateway.value)),
-                    "dns1={}".format(".".join(str(x) for x in self.wifi_config.dns1.value)),
-                    "dns2={}".format(".".join(str(x) for x in self.wifi_config.dns2.value))
-                ])
+        def done(answer):
+            success, failed = answer
+            if success:
+                reload_enigma2_network()
+            if self._closed:
+                return
+            self._connecting = False
+            self["key_green"].setText(_("Save & Connect"))
+            self.setTitle(_("Configure {}").format(essid))
+            text = _("Connected successfully!") if success else _(
+                "Connection failed!")
+            if failed:
+                text += "\n\n" + _("Failed: {} commands").format(
+                    len(failed)) + "\n" + "\n".join(failed[:3])
+            self.session.openWithCallback(
+                lambda *args: self.close(True) if success else None,
+                MessageBox, text,
+                MessageBox.TYPE_INFO if success else MessageBox.TYPE_ERROR,
+                timeout=6 if success else 0)
 
-            with open(config_file, "w") as f:
-                f.write("\n".join(config_lines))
+        def crashed(failure):
+            done((False, [str(failure.value)]))
 
-            print(f"[WiFiConfig] Network configuration saved to {config_file}")
-            return True
-
-        except Exception as e:
-            print(f"[WiFiConfig] Error writing network config: {e}")
-            return False
+        d = threads.deferToThread(work)
+        d.addCallbacks(done, crashed)
+        d.addErrback(lambda f: print("[WiFiConfig] %s" % f.value))
 
     def prefill_current_network(self):
         """Opened from the main menu: show the network in use"""
@@ -636,24 +661,13 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
                 enc = saved.get('encryption')
                 if enc in MODE_LIST:
                     self.wifi_config.encryption.value = enc
+                self.wifi_config.hiddenessid.value = bool(saved.get('hidden'))
+                self.wifi_config.wepkeytype.value = (
+                    "ASCII" if saved.get('wep_ascii', True) else "HEX")
+                self._show_address(address_of(essid, saved))
                 self.buildConfigList()
         except Exception as e:
             print("[WiFiConfig] prefill error: %s" % e)
-
-    def write_wpa_supplicant_config(self):
-        """Write wpa_supplicant configuration like Enigma2 (safe for any
-        character in name and password: hex SSID / 64-hex PSK)"""
-        encryption = self.wifi_config.encryption.value
-        block = wpa_network_block(
-            self.wifi_config.essid.value,
-            self.wifi_config.psk.value,
-            "Open" if encryption == "Unencrypted" else encryption,
-            hidden=self.wifi_config.hiddenessid.value,
-            wep_ascii=self.wifi_config.wepkeytype.value == "ASCII")
-        # the interface chosen in the list (default: the one passed in)
-        path = write_wpa_supplicant(
-            self.wifi_config.interface.value or self.iface, block)
-        print(f"[WiFiConfig] Configuration saved to {path}")
 
     def set_defaults(self):
         """Reset all settings to defaults"""

@@ -42,6 +42,9 @@ from .skin_scale import CONFIG_LOOK, TEXT_LOOK, skin_page
 
 
 class IWListTools(Screen):
+    # a closed screen loses its attributes: work that ends later finds this
+    _closed = True
+
     skin = skin_page("""
         <widget name="info_label" position="40,260" size="1200,160" font="Regular;30" halign="center" valign="center" """ + TEXT_LOOK + """ />
     """, keys=("red", "yellow"))
@@ -80,10 +83,38 @@ class IWListTools(Screen):
             "cancel": self.close
         })
         self.setTitle(_("WiFi Advanced Tools"))
+        self._closed = False
+        self.onClose.append(self._on_close)
         self.start_timer = eTimer()
         self.start_timer.callback.append(self.execute_direct_tool)
         if self.tool_name:
             self.start_timer.start(100, True)  # 100ms delay
+
+    def _on_close(self):
+        self._closed = True
+        self.start_timer.stop()
+
+    def _in_thread(self, work, done, error):
+        """Run work() in a thread, then done(result) if still open.
+
+        error: text of the message when work() fails, with a {}
+        """
+        def failed(failure):
+            if not self._closed:
+                self.session.openWithCallback(
+                    self.close, MessageBox, error.format(failure.value),
+                    MessageBox.TYPE_ERROR)
+
+        d = threads.deferToThread(work)
+        d.addCallback(lambda res: None if self._closed else done(res))
+        d.addErrback(failed)
+
+    def _show_command(self, cmd, title, output, error):
+        """Show what a command prints; output(text) makes the page"""
+        self._in_thread(
+            lambda: self.run_command(cmd),
+            lambda text: self.session.openWithCallback(
+                self.close, ResultsScreen, title, output(text)), error)
 
     def run_command(self, cmd):
         """Executes a command and returns the output"""
@@ -176,6 +207,8 @@ class IWListTools(Screen):
         d.addErrback(lambda f: self._advanced_scan_done(None, f.value))
 
     def _advanced_scan_done(self, networks, error=None):
+        if self._closed:
+            return
         try:
             if error is not None:
                 raise error
@@ -228,158 +261,86 @@ class IWListTools(Screen):
     def get_channel_info(self):
         """Information about available channels"""
         self.show_working_message(_("Getting channel information..."))
-        try:
-            cmd = f"iwlist {self.interface} freq"
-            freq_result = self.run_command(cmd)
-            output = _("=== CHANNEL INFORMATION ===\n\n")
-            if freq_result:
-                output += _("Frequency Bands:\n%s\n") % freq_result
-            else:
-                output += _("Frequency information not available\n")
 
-            self.session.openWithCallback(
-                self.close,
-                ResultsScreen,
-                _("Channel Info"),
-                output
-            )
-        except Exception as e:
-            self.session.openWithCallback(
-                self.close,
-                MessageBox,
-                _("Error getting channel information: {}").format(e),
-                MessageBox.TYPE_ERROR
-            )
+        def output(text):
+            page = _("=== CHANNEL INFORMATION ===\n\n")
+            if text:
+                return page + _("Frequency Bands:\n%s\n") % text
+            return page + _("Frequency information not available\n")
+
+        self._show_command(
+            f"iwlist {self.interface} freq", _("Channel Info"), output,
+            _("Error getting channel information: {}"))
 
     def get_bitrate_info(self):
         """Bitrate information"""
         self.show_working_message(_("Getting bitrate information..."))
-        try:
-            cmd = f"iwlist {self.interface} bitrate"
-            bitrate_result = self.run_command(cmd)
-            output = _("=== BITRATE INFORMATION ===\n\n")
-            if bitrate_result:
-                output += _("Supported Bitrates:\n%s\n") % bitrate_result
-            else:
-                output += _("Bitrate information not available\n")
 
-            self.session.openWithCallback(
-                self.close,
-                ResultsScreen,
-                _("Bitrate Info"),
-                output
-            )
-        except Exception as e:
-            self.session.openWithCallback(
-                self.close,
-                MessageBox,
-                _("Error getting bitrate information: {}").format(e),
-                MessageBox.TYPE_ERROR
-            )
+        def output(text):
+            page = _("=== BITRATE INFORMATION ===\n\n")
+            if text:
+                return page + _("Supported Bitrates:\n%s\n") % text
+            return page + _("Bitrate information not available\n")
+
+        self._show_command(
+            f"iwlist {self.interface} bitrate", _("Bitrate Info"), output,
+            _("Error getting bitrate information: {}"))
 
     def get_encryption_info(self):
         """About encryption"""
         self.show_working_message(_("Getting encryption information..."))
-        try:
-            cmd = f"iwlist {self.interface} auth"
-            auth_result = self.run_command(cmd)
-            output = _("=== ENCRYPTION INFORMATION ===\n\n")
-            if auth_result:
-                output += _("Authentication:\n%s\n") % auth_result
-            else:
-                output += _("Encryption information not available\n")
 
-            self.session.openWithCallback(
-                self.close,
-                ResultsScreen,
-                _("Encryption Info"),
-                output
-            )
-        except Exception as e:
-            self.session.openWithCallback(
-                self.close,
-                MessageBox,
-                _("Error getting encryption information: {}").format(e),
-                MessageBox.TYPE_ERROR
-            )
+        def output(text):
+            page = _("=== ENCRYPTION INFORMATION ===\n\n")
+            if text:
+                return page + _("Authentication:\n%s\n") % text
+            return page + _("Encryption information not available\n")
+
+        self._show_command(
+            f"iwlist {self.interface} auth", _("Encryption Info"), output,
+            _("Error getting encryption information: {}"))
 
     def get_power_info(self):
         """About power management"""
         self.show_working_message(_("Getting power management information..."))
-        try:
-            cmd = f"iwconfig {self.interface} | grep -i power"
-            power_result = self.run_command(cmd)
-            output = _("=== POWER MANAGEMENT ===\n\n")
-            if power_result:
-                output += power_result
-            else:
-                output += _("Power management information not available\n")
 
-            self.session.openWithCallback(
-                self.close,
-                ResultsScreen,
-                _("Power Management"),
-                output
-            )
-        except Exception as e:
-            self.session.openWithCallback(
-                self.close,
-                MessageBox,
-                _("Error getting power information: {}").format(e),
-                MessageBox.TYPE_ERROR
-            )
+        def output(text):
+            page = _("=== POWER MANAGEMENT ===\n\n")
+            if text:
+                return page + text
+            return page + _("Power management information not available\n")
+
+        self._show_command(
+            f"iwconfig {self.interface} | grep -i power", _("Power Management"), output,
+            _("Error getting power information: {}"))
 
     def get_retry_info(self):
         """About retry limits"""
         self.show_working_message(_("Getting retry information..."))
-        try:
-            cmd = f"iwconfig {self.interface} | grep -i retry"
-            retry_result = self.run_command(cmd)
-            output = _("=== RETRY LIMITS ===\n\n")
-            if retry_result:
-                output += retry_result
-            else:
-                output += _("Retry limit information not available\n")
 
-            self.session.openWithCallback(
-                self.close,
-                ResultsScreen,
-                _("Retry Limits"),
-                output
-            )
-        except Exception as e:
-            self.session.openWithCallback(
-                self.close,
-                MessageBox,
-                _("Error getting retry information: {}").format(e),
-                MessageBox.TYPE_ERROR
-            )
+        def output(text):
+            page = _("=== RETRY LIMITS ===\n\n")
+            if text:
+                return page + text
+            return page + _("Retry limit information not available\n")
+
+        self._show_command(
+            f"iwconfig {self.interface} | grep -i retry", _("Retry Limits"), output,
+            _("Error getting retry information: {}"))
 
     def get_ap_info(self):
         """About access point"""
         self.show_working_message(_("Getting access point information..."))
-        try:
-            cmd = f"iw dev {self.interface} station dump"
-            station_result = self.run_command(cmd)
-            output = _("=== ACCESS POINTS / PEERS ===\n\n")
-            if station_result:
-                output += station_result
-            else:
-                output += _("No station/peer information available\n")
 
-            self.session.openWithCallback(
-                self.close,
-                ResultsScreen,
-                _("Access Points"),
-                output
-            )
-        except Exception as e:
-            self.session.openWithCallback(
-                self.close,
-                MessageBox,
-                _("Error getting AP information: {}").format(e),
-                MessageBox.TYPE_ERROR
-            )
+        def output(text):
+            page = _("=== ACCESS POINTS / PEERS ===\n\n")
+            if text:
+                return page + text
+            return page + _("No station/peer information available\n")
+
+        self._show_command(
+            f"iw dev {self.interface} station dump", _("Access Points"), output,
+            _("Error getting AP information: {}"))
 
     def show_working_message(self, message):
         """Show a work in progress message"""
@@ -416,24 +377,25 @@ class IWListTools(Screen):
 
     def confirm_restart(self, result):
         """Confirm interface restart"""
-        if result:
-            self.show_working_message(_("Restarting interface..."))
-            try:
-                self.run_command(f"ifconfig {self.interface} down")
-                self.run_command(f"ifconfig {self.interface} up")
-                self.session.openWithCallback(
-                    self.close,
-                    MessageBox,
-                    _("Interface restarted successfully"),
-                    MessageBox.TYPE_INFO
-                )
-            except Exception as e:
-                self.session.openWithCallback(
-                    self.close,
-                    MessageBox,
-                    _(f"Failed to restart interface {e}"),
-                    MessageBox.TYPE_ERROR
-                )
+        if not result:
+            self.close()
+            return
+        self.show_working_message(_("Restarting interface..."))
+        interface = self.interface
+
+        def work():
+            for state in ("down", "up"):
+                cmd = f"ifconfig {interface} {state}"
+                if self.run_command(cmd) is None:
+                    raise RuntimeError(cmd)
+
+        self._in_thread(
+            work,
+            lambda res: self.session.openWithCallback(
+                self.close, MessageBox,
+                _("Interface restarted successfully"),
+                MessageBox.TYPE_INFO),
+            _("Failed to restart interface {}"))
 
     def reload_wifi_modules(self):
         """Reload the kernel module of the WiFi driver"""
@@ -490,47 +452,44 @@ class IWListTools(Screen):
         def done(log):
             self.session.openWithCallback(self.close, ResultsScreen,
                                           _("Reload WiFi Modules"), log)
-        threads.deferToThread(work).addCallback(done)
+
+        self._in_thread(work, done, _("Error: {}"))
 
     def check_system_logs(self):
         """Check system logs for WiFi errors"""
         self.show_working_message(_("Checking system logs..."))
 
-        try:
-            # drivers rarely write "wifi": look for the usual WiFi words
-            words = "wifi|wlan|802\\.11|80211|wpa|deauth|disassoc|authenticat|associat|firmware"
-            module = self._driver_module()
-            if module:
-                words += "|" + module
-            dmesg_result = self.run_command(
-                "dmesg | grep -iE '%s' | tail -25" % words)
-            syslog_result = self.run_command(
-                "grep -iE '%s' /var/log/messages /var/log/syslog 2>/dev/null | tail -25" %
-                words)
+        # drivers rarely write "wifi": look for the usual WiFi words
+        words = "wifi|wlan|802\\.11|80211|wpa|deauth|disassoc|authenticat|associat|firmware"
+        module = self._driver_module()
+        if module:
+            words += "|" + module
 
+        def work():
+            return (
+                self.run_command(
+                    "dmesg | grep -iE '%s' | tail -n 25" % words),
+                self.run_command(
+                    "grep -hiE '%s' /var/log/messages /var/log/syslog "
+                    "2>/dev/null | tail -n 25" % words))
+
+        def done(result):
+            kernel, system = result
             output = _("=== SYSTEM LOGS - WIFI ERRORS ===\n\n")
-
             output += _("Kernel Messages (dmesg):\n")
-            if dmesg_result:
-                output += dmesg_result + "\n\n"
-            else:
-                output += _("No WiFi messages in dmesg\n\n")
+            output += (kernel + "\n\n") if kernel else _(
+                "No WiFi messages in dmesg\n\n")
             output += _("System Logs:\n")
-            if syslog_result:
-                output += syslog_result
-            else:
-                output += _("No WiFi messages in system logs")
+            output += system or _("No WiFi messages in system logs")
             self.session.openWithCallback(
-                self.close,
-                ResultsScreen,
-                _("System Logs"),
-                output
-            )
-        except Exception as e:
-            print(f"Log check failed: {e}")
+                self.close, ResultsScreen, _("System Logs"), output)
+
+        self._in_thread(work, done, _("Error: {}"))
 
 
 class AdvancedConfigScreen(ConfigListScreen, Screen):
+    _closed = True      # see IWListTools
+
     skin = skin_page("""
         <widget name="config" position="40,88" size="1200,322" """ + CONFIG_LOOK + """ />
         <widget name="info_label" position="40,430" size="1200,200" font="Regular;25" """ + TEXT_LOOK + """ />
@@ -538,6 +497,9 @@ class AdvancedConfigScreen(ConfigListScreen, Screen):
 
     def __init__(self, session, ifname):
         Screen.__init__(self, session)
+        self._closed = False
+        self._applying = False
+        self.onClose.append(self._on_close)
         self.session = session
         self.ifname = ifname
         self.wifi_config = ConfigSubsection()
@@ -611,44 +573,45 @@ class AdvancedConfigScreen(ConfigListScreen, Screen):
         except Exception as e:
             print(f"[AdvancedConfig] Error loading settings: {e}")
 
+    def _on_close(self):
+        self._closed = True
+
     def apply_settings(self):
         """Apply advanced settings"""
-        try:
-            commands = []
+        if self._applying:
+            return
+        self._applying = True
+        cfg = self.wifi_config
+        commands = [
+            ['iwconfig', self.ifname, name, element.value]
+            for name, element in (("mode", cfg.mode),
+                                  ("channel", cfg.channel),
+                                  ("txpower", cfg.txpower))
+            if element.value != "auto"]
 
-            # Apply mode
-            if self.wifi_config.mode.value != "auto":
-                commands.append(['iwconfig', self.ifname, 'mode',
-                                 self.wifi_config.mode.value])
-
-            # Apply channel
-            if self.wifi_config.channel.value != "auto":
-                commands.append(['iwconfig', self.ifname, 'channel',
-                                 self.wifi_config.channel.value])
-
-            # Apply TX power
-            if self.wifi_config.txpower.value != "auto":
-                commands.append(['iwconfig', self.ifname, 'txpower',
-                                 self.wifi_config.txpower.value])
-
-            # Execute commands
+        def work():
+            errors = []
             for cmd in commands:
-                subprocess.run(cmd, capture_output=True, timeout=10)
+                result = subprocess.run(
+                    cmd, capture_output=True, text=True, timeout=10)
+                if result.returncode != 0:
+                    errors.append(result.stderr.strip() or " ".join(cmd))
+            return "\n".join(errors)
 
+        def done(errors):
+            if self._closed:
+                return
+            self._applying = False
+            if errors:
+                text = _("Error applying settings: {}").format(errors)
+            else:
+                text = _("Settings applied successfully")
             self.session.openWithCallback(
-                lambda result: self.close(True),
-                MessageBox,
-                _("Settings applied successfully"),
-                MessageBox.TYPE_INFO
-            )
+                lambda result: self.close(True), MessageBox, text,
+                MessageBox.TYPE_ERROR if errors else MessageBox.TYPE_INFO)
 
-        except Exception as e:
-            self.session.openWithCallback(
-                lambda result: self.close(True),
-                MessageBox,
-                _("Error applying settings: {}".format(e)),
-                MessageBox.TYPE_ERROR
-            )
+        d = threads.deferToThread(work)
+        d.addCallbacks(done, lambda failure: done(str(failure.value)))
 
     def set_defaults(self):
         """Reset to default values"""
