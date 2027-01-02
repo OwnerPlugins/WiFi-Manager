@@ -8,7 +8,7 @@ from Components.Label import Label
 from Components.ProgressBar import ProgressBar
 
 from . import _
-from .skin_scale import scale_skin
+from .skin_scale import TEXT_LOOK, skin_page
 from .signal_indicator import WiFiSignalIndicator, skin_large, read_signal, _IwHelper
 from .tools import (
     get_wifi_interfaces,
@@ -38,27 +38,17 @@ from .tools import (
 
 
 class WiFiMonitor(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="WiFi Monitor">
-        <widget name="interface_label" position="10,35" size="780,40" font="Regular;20" />
-        <widget name="essid_label" position="10,100" size="780,40" font="Regular;20" />
-        <widget name="ip_label" position="10,165" size="780,40" font="Regular;20" />
-        <widget name="mac_label" position="10,230" size="780,40" font="Regular;20" />
-        <widget name="quality_label" position="10,325" size="580,30" font="Regular;20" />
-        <widget name="signal_label" position="10,457" size="580,30" font="Regular;20" />
-        <widget name="quality_bar" position="10,372" size="580,60" />
-        <widget name="signal_bar" position="10,503" size="580,60" />
-        <widget name="key_red" position="10,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="red" transparent="1" />
-        <widget name="key_green" position="210,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="green" transparent="1" />
-        <widget name="key_yellow" position="410,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="yellow" transparent="1" />
-        <widget name="key_blue" position="600,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="blue" transparent="1" />
-        <eLabel name="" position="9,677" size="180,8" zPosition="3" backgroundColor="#fe0000" />
-        <eLabel name="" position="209,677" size="180,8" zPosition="3" backgroundColor="#fe00" />
-        <eLabel name="" position="409,677" size="180,8" zPosition="3" backgroundColor="#cccc40" />
-        <eLabel name="" position="599,677" size="180,8" zPosition="3" backgroundColor="#1a27408b" />
-    """ + skin_large(600, 330) + """
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="interface_label" position="40,96" size="780,44" font="Regular;28" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="essid_label" position="40,150" size="780,44" font="Regular;28" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="ip_label" position="40,204" size="780,44" font="Regular;28" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="mac_label" position="40,258" size="780,44" font="Regular;28" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="quality_label" position="40,344" size="780,44" font="Regular;28" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="signal_label" position="40,484" size="780,44" font="Regular;28" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="quality_bar" position="40,396" size="780,40" backgroundColor="#00263445" />
+        <widget name="signal_bar" position="40,536" size="780,40" backgroundColor="#00263445" />
+    """ + skin_large(920, 190) + """
+    """, keys=("red", "green", "yellow", "blue"))
 
     def __init__(self, session):
         Screen.__init__(self, session)

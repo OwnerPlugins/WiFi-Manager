@@ -22,7 +22,7 @@ except ImportError as e:
 from .tools import get_wifi_interfaces, get_interface_info
 from . import speedtest
 from .. import _
-from .skin_scale import scale_skin
+from .skin_scale import TEXT_LOOK, skin_page
 from .signal_indicator import WiFiSignalIndicator, skin_compact
 
 """
@@ -46,22 +46,11 @@ from .signal_indicator import WiFiSignalIndicator, skin_compact
 
 
 class WiFiSpeedtestManager(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="WiFi Speed Test">
-        <widget name="status_label" position="20,12" size="510,40" font="Regular;24" halign="center" valign="center" />
-        <widget name="progress" position="20,60" size="760,30" />
-        <widget name="results" position="20,100" size="760,512" font="Regular;20" />
-        <widget name="key_red" position="10,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="red" transparent="1" />
-        <widget name="key_green" position="210,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="green" transparent="1" />
-        <widget name="key_yellow" position="410,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="yellow" transparent="1" />
-        <widget name="key_blue" position="600,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="blue" transparent="1" />
-        <eLabel name="" position="9,677" size="180,8" zPosition="3" backgroundColor="#fe0000" />
-        <eLabel name="" position="209,677" size="180,8" zPosition="3" backgroundColor="#fe00" />
-        <eLabel name="" position="409,677" size="180,8" zPosition="3" backgroundColor="#cccc40" />
-        <eLabel name="" position="599,677" size="180,8" zPosition="3" backgroundColor="#1a27408b" />
-    """ + skin_compact(540, 4) + """
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="status_label" position="40,86" size="1200,42" font="Regular;28" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="progress" position="40,136" size="1200,16" backgroundColor="#00263445" />
+        <widget name="results" position="40,166" size="1200,470" font="Regular;25" """ + TEXT_LOOK + """ />
+    """, keys=("red", "green", "yellow", "blue"), indicator=skin_compact())
 
     def __init__(self, session):
         Screen.__init__(self, session)

@@ -20,7 +20,7 @@ from .modules.updater import UpdateChecker
 from .modules.signal_indicator import WiFiSignalIndicator, skin_compact
 
 from . import _, __version__, __author__
-from .modules.skin_scale import scale_skin
+from .modules.skin_scale import BAR_LOOK, DIM_LOOK, LIST_LOOK, TEXT, TEXT_LOOK, skin_page
 
 """
 #########################################################
@@ -46,53 +46,36 @@ from .modules.tools import get_wifi_interfaces
 
 
 class WiFiManagerMain(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="WiFi Manager Main">
-        <widget name="title" position="0,0" size="800,47" font="Regular;32" halign="center" valign="center" />
-
-        <!-- Riga 1 -->
-        <widget name="icon_scan" position="90,55" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_scan" position="85,50" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_scan" position="55,195" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <widget name="icon_monitor" position="335,55" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_monitor" position="330,50" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_monitor" position="295,195" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <widget name="icon_connect" position="570,55" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_connect" position="565,50" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_connect" position="530,195" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <!-- Riga 2 -->
-        <widget name="icon_diagnostic" position="90,245" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_diagnostic" position="85,240" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_diagnostic" position="55,385" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <widget name="icon_info" position="335,245" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_info" position="330,240" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_info" position="295,385" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <widget name="icon_tools" position="570,245" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_tools" position="565,240" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_tools" position="530,385" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <!-- Riga 3 -->
-        <widget name="icon_config" position="90,435" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_config" position="85,430" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_config" position="55,570" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <widget name="icon_speedtest" position="335,435" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_speedtest" position="330,430" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_speedtest" position="295,570" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <widget name="icon_lululla" position="570,435" size="128,128" transparent="1" alphatest="on" scale="1" />
-        <widget name="selected_lululla" position="565,430" size="138,138" transparent="1" alphatest="on" scale="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" zPosition="1" />
-        <widget name="label_lululla" position="535,570" size="200,40" font="Regular;20" halign="center" valign="center" />
-
-        <widget name="description" position="24,615" size="750,70" font="Regular;18" halign="center" valign="center" />
-    """ + skin_compact(546, 0) + """
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="icon_scan" position="180,83" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_scan" position="175,78" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_scan" position="60,212" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="icon_monitor" position="580,83" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_monitor" position="575,78" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_monitor" position="460,212" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="icon_connect" position="980,83" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_connect" position="975,78" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_connect" position="860,212" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="icon_diagnostic" position="180,269" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_diagnostic" position="175,264" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_diagnostic" position="60,398" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="icon_info" position="580,269" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_info" position="575,264" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_info" position="460,398" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="icon_tools" position="980,269" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_tools" position="975,264" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_tools" position="860,398" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="icon_config" position="180,455" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_config" position="175,450" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_config" position="60,584" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="icon_speedtest" position="580,455" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_speedtest" position="575,450" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_speedtest" position="460,584" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="icon_lululla" position="980,455" size="120,120" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="selected_lululla" position="975,450" size="130,130" alphatest="blend" scale="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/selected-border.png" />
+        <widget name="label_lululla" position="860,584" size="360,40" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="description" position="140,660" size="1000,50" font="Regular;25" halign="center" valign="center" zPosition="1" """ + BAR_LOOK + """ />
+    """, title="title", indicator=skin_compact())
 
     def __init__(self, session):
         Screen.__init__(self, session)
@@ -384,22 +367,18 @@ ICONS_PATH = "/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager/icons/"
 
 class WiFiAboutScreen(Screen):
     """About: support info and 'offer a coffee' QR codes"""
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="WiFi Manager - About">
-        <widget name="about_title" position="0,10" size="800,44" font="Regular;30" halign="center" valign="center" />
-        <widget name="about_text" position="40,64" size="720,236" font="Regular;19" halign="center" valign="top" />
-        <widget name="coffee_label" position="0,306" size="800,36" font="Regular;26" halign="center" valign="center" foregroundColor="#ffcc33" />
-        <widget name="scan_label" position="0,342" size="800,26" font="Regular;17" halign="center" valign="center" foregroundColor="#bbbbbb" />
-        <widget name="qr_paypal" position="150,376" size="200,200" alphatest="off" scale="1" zPosition="1" />
-        <widget name="qr_kofi" position="450,376" size="200,200" alphatest="off" scale="1" zPosition="1" />
-        <eLabel position="150,580" size="200,30" text="PayPal" font="Regular;22" halign="center" valign="center" transparent="1" />
-        <eLabel position="450,580" size="200,30" text="Ko-fi" font="Regular;22" halign="center" valign="center" transparent="1" />
-        <widget name="key_red" position="10,635" size="200,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="red" transparent="1" />
-        <widget name="key_green" position="230,635" size="260,40" zPosition="1" font="Regular;20" halign="center" valign="center" transparent="1" />
-        <eLabel name="" position="9,677" size="200,8" zPosition="3" backgroundColor="#fe0000" />
-        <eLabel name="" position="229,677" size="260,8" zPosition="3" backgroundColor="#fe00" />
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="about_title" position="40,96" size="1200,50" font="Regular;34" """ + TEXT_LOOK + """ />
+        <widget name="about_text" position="40,170" size="680,460" font="Regular;25" """ + TEXT_LOOK + """ />
+        <widget name="coffee_label" position="750,150" size="490,44" font="Regular;26" halign="center" valign="center" """ + TEXT_LOOK.replace(TEXT, "#00ffcc33") + """ />
+        <widget name="scan_label" position="750,196" size="490,36" font="Regular;22" halign="center" valign="center" """ + DIM_LOOK + """ />
+        <eLabel position="770,246" size="220,220" backgroundColor="#00ffffff" />
+        <widget name="qr_paypal" position="780,256" size="200,200" alphatest="off" scale="1" zPosition="1" />
+        <eLabel position="770,472" size="220,36" text="PayPal" font="Regular;25" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <eLabel position="1020,246" size="220,220" backgroundColor="#00ffffff" />
+        <widget name="qr_kofi" position="1030,256" size="200,200" alphatest="off" scale="1" zPosition="1" />
+        <eLabel position="1020,472" size="220,36" text="Ko-fi" font="Regular;25" halign="center" valign="center" """ + TEXT_LOOK + """ />
+    """, keys=("red", "green"))
 
     def __init__(self, session):
         Screen.__init__(self, session)
@@ -450,18 +429,11 @@ class WiFiAboutScreen(Screen):
 
 
 class ToolsMenuScreen(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="WiFi Advanced Tools">
-        <widget name="menu" position="20,20" size="760,400" font="Regular;22" itemHeight="36" scrollbarMode="showOnDemand" />
-        <widget name="help_label" position="20,432" size="760,190" font="Regular;18" />
-        <widget name="key_red" position="10,635" size="200,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="red" transparent="1" />
-        <widget name="key_green" position="210,635" size="200,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="green" transparent="1" />
-        <eLabel name="" position="645,630" size="150,20" backgroundColor="#49bbff" halign="center" valign="center" transparent="0" cornerRadius="9" font="Regular; 16" zPosition="1" text="OK - SELECT" />
-        <eLabel name="" position="645,657" size="150,20" backgroundColor="#49bbff" halign="center" valign="center" transparent="0" cornerRadius="9" font="Regular; 16" zPosition="1" text="TXT - KEYBOARD" />
-        <eLabel name="" position="9,677" size="200,8" zPosition="3" backgroundColor="#fe0000" />
-        <eLabel name="" position="209,677" size="200,8" zPosition="3" backgroundColor="#fe00" />
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="menu" position="40,90" size="560,552" font="Regular;27" itemHeight="46" """ + LIST_LOOK + """ />
+        <eLabel position="620,90" size="2,546" backgroundColor="#00263445" />
+        <widget name="help_label" position="644,94" size="596,540" font="Regular;26" """ + TEXT_LOOK + """ />
+    """, keys=("red", "green"), hint="OK")
 
     def __init__(self, session):
         Screen.__init__(self, session)

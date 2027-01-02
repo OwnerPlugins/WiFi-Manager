@@ -51,6 +51,7 @@ from Components.Pixmap import Pixmap
 from Components.ProgressBar import ProgressBar
 
 from . import _
+from .skin_scale import BAR, BG, DIM, TEXT
 
 try:
     from Tools.LoadPixmap import LoadPixmap
@@ -82,25 +83,26 @@ OFF_TEXT_COLOR = 0x9E9E9E
 # Skin snippets
 # ---------------------------------------------------------------------------
 
-def skin_compact(x, y, prefix="wifi_signal"):
-    """Header indicator, 250x50: text + network name + bar, icon on the right"""
+def skin_compact(x=850, y=8, prefix="wifi_signal"):
+    """Header indicator, 260x52: text + network name + bar, icon on the right"""
     return """
-        <widget name="{p}_text" position="{x},{y}" size="200,24" font="Regular;18" halign="right" valign="center" transparent="1" zPosition="2" />
-        <widget name="{p}_essid" position="{x},{y2}" size="200,20" font="Regular;14" halign="right" valign="center" transparent="1" foregroundColor="#bbbbbb" zPosition="2" />
-        <widget name="{p}_bar" position="{xb},{y3}" size="160,4" zPosition="2" />
-        <widget name="{p}_icon" position="{xi},{y}" size="44,44" alphatest="blend" scale="1" transparent="1" zPosition="2" />
-    """.format(p=prefix, x=x, y=y, y2=y + 24, y3=y + 46, xb=x + 40, xi=x + 206)
+        <widget name="{p}_text" position="{x},{y}" size="200,26" font="Regular;21" halign="right" valign="center" backgroundColor="{bg}" foregroundColor="{fg}" transparent="0" zPosition="2" />
+        <widget name="{p}_essid" position="{x},{y2}" size="200,22" font="Regular;17" halign="right" valign="center" noWrap="1" backgroundColor="{bg}" foregroundColor="{dim}" transparent="0" zPosition="2" />
+        <widget name="{p}_bar" position="{xb},{y3}" size="160,4" zPosition="2" backgroundColor="#00263445" />
+        <widget name="{p}_icon" position="{xi},{y}" size="48,48" alphatest="blend" scale="1" zPosition="2" />
+    """.format(p=prefix, x=x, y=y, y2=y + 26, y3=y + 49, xb=x + 40, xi=x + 208,
+               bg=BAR, fg=TEXT, dim=DIM)
 
 
-def skin_large(x, y, width=190, prefix="wifi_signal"):
-    """Big indicator: 128x128 icon with text, network name and bar below"""
+def skin_large(x, y, width=260, prefix="wifi_signal"):
+    """Big indicator: 160x160 icon with text, network name and bar below"""
     return """
-        <widget name="{p}_icon" position="{xi},{y}" size="128,128" alphatest="blend" scale="1" transparent="1" zPosition="2" />
-        <widget name="{p}_text" position="{x},{y2}" size="{w},30" font="Regular;22" halign="center" valign="center" transparent="1" zPosition="2" />
-        <widget name="{p}_essid" position="{x},{y3}" size="{w},24" font="Regular;16" halign="center" valign="center" transparent="1" foregroundColor="#bbbbbb" zPosition="2" />
-        <widget name="{p}_bar" position="{x},{y4}" size="{w},6" zPosition="2" />
-    """.format(p=prefix, x=x, y=y, w=width, xi=x + (width - 128) // 2,
-               y2=y + 134, y3=y + 166, y4=y + 194)
+        <widget name="{p}_icon" position="{xi},{y}" size="160,160" alphatest="blend" scale="1" zPosition="2" />
+        <widget name="{p}_text" position="{x},{y2}" size="{w},40" font="Regular;30" halign="center" valign="center" backgroundColor="{bg}" foregroundColor="{fg}" transparent="0" zPosition="2" />
+        <widget name="{p}_essid" position="{x},{y3}" size="{w},34" font="Regular;24" halign="center" valign="center" noWrap="1" backgroundColor="{bg}" foregroundColor="{dim}" transparent="0" zPosition="2" />
+        <widget name="{p}_bar" position="{x},{y4}" size="{w},8" zPosition="2" backgroundColor="#00263445" />
+    """.format(p=prefix, x=x, y=y, w=width, xi=x + (width - 160) // 2,
+               y2=y + 170, y3=y + 214, y4=y + 258, bg=BG, fg=TEXT, dim=DIM)
 
 
 # ---------------------------------------------------------------------------

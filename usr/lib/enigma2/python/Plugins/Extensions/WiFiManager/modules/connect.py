@@ -19,7 +19,7 @@ from Components.MenuList import MenuList
 from Components.config import ConfigPassword, ConfigSubsection, ConfigYesNo
 
 from . import _
-from .skin_scale import scale_skin
+from .skin_scale import LIST_LOOK, TEXT_LOOK, skin_page
 from .signal_indicator import WiFiSignalIndicator, skin_compact
 from .tools import (
     open_virtual_keyboard,
@@ -66,21 +66,11 @@ WEP_LIST = ["ASCII", "HEX"]
 
 
 class WiFiConnectZ(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="WiFi Connection Manager">
-        <widget name="network_list" position="10,55" size="776,306" font="Regular;22" itemHeight="34" scrollbarMode="showOnDemand" />
-        <widget name="status" position="10,368" size="776,250" font="Regular;20" />
-        <widget name="key_red" position="10,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="red" transparent="1" />
-        <widget name="key_green" position="210,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="green" transparent="1" />
-        <widget name="key_yellow" position="410,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="yellow" transparent="1" />
-        <widget name="key_blue" position="600,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="blue" transparent="1" />
-        <eLabel name="" position="9,677" size="180,8" zPosition="3" backgroundColor="#fe0000" />
-        <eLabel name="" position="209,677" size="180,8" zPosition="3" backgroundColor="#fe00" />
-        <eLabel name="" position="409,677" size="180,8" zPosition="3" backgroundColor="#cccc40" />
-        <eLabel name="" position="599,677" size="180,8" zPosition="3" backgroundColor="#1a27408b" />
-    """ + skin_compact(540, 2) + """
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="network_list" position="40,88" size="1200,322" font="Regular;27" itemHeight="46" """ + LIST_LOOK + """ />
+        <eLabel position="40,420" size="1200,2" backgroundColor="#00263445" />
+        <widget name="status" position="40,430" size="1200,210" font="Regular;24" """ + TEXT_LOOK + """ />
+    """, keys=("red", "blue"), indicator=skin_compact(), hint="OK")
 
     def __init__(self, session):
         self.list = []

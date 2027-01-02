@@ -1,7 +1,7 @@
 #!/bin/bash
 
-version='1.7'
-changelog='- Installer: the GUI now restarts at the end\n- Installer: Python 3 images are detected correctly\n- Installer: no more searching for a package that is not needed'
+version='1.8'
+changelog='- New full screen layout with much larger texts\n- Settings: large list, password and WEP rows follow the encryption chosen\n- New About icon'
 
 TMPPATH=/tmp/WiFiManager-install
 FILEPATH=/tmp/WiFiManager-main.tar.gz

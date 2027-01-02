@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/Belfagor2005/WiFi-Manager">
-    <img src="https://img.shields.io/badge/Version-1.7-blue.svg" alt="Version">
+    <img src="https://img.shields.io/badge/Version-1.8-blue.svg" alt="Version">
   </a>
 
   <a href="https://www.enigma2.net">
@@ -53,6 +53,7 @@ monitor, diagnose and speed-test WiFi connections.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Belfagor2005/WiFi-Manager/main/screen/main.png" height="220">
+  <img src="https://raw.githubusercontent.com/Belfagor2005/WiFi-Manager/main/screen/config.png" height="220">
 </p>
 <p align="center">
   <img src="https://raw.githubusercontent.com/Belfagor2005/WiFi-Manager/main/screen/speedtest.png" height="220">
