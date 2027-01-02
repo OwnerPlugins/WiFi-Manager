@@ -10,7 +10,7 @@ from Components.Button import Button
 from Components.ScrollLabel import ScrollLabel
 
 from . import _
-from .skin_scale import scale_skin
+from .skin_scale import TEXT_LOOK, skin_page
 from .signal_indicator import WiFiSignalIndicator, skin_compact
 from .tools import (
     get_interface_info,
@@ -42,16 +42,9 @@ from .tools import (
 
 
 class WiFiDetailedInfo(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="WiFi Detailed Info">
-        <widget name="info_output" position="10,58" size="780,560" font="Regular;18" />
-        <widget name="key_red" position="10,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="red" transparent="1" />
-        <widget name="key_green" position="210,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="green" transparent="1" />
-        <eLabel name="" position="9,677" size="180,8" zPosition="3" backgroundColor="#fe0000" />
-        <eLabel name="" position="209,677" size="180,8" zPosition="3" backgroundColor="#fe00" />
-    """ + skin_compact(540, 2) + """
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="info_output" position="40,88" size="1200,548" font="Regular;25" """ + TEXT_LOOK + """ />
+    """, keys=("red", "green"), indicator=skin_compact())
 
     def __init__(self, session, ifname):
         Screen.__init__(self, session)

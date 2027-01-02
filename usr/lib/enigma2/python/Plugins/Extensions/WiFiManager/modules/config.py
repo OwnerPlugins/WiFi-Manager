@@ -9,10 +9,10 @@ from Components.ActionMap import ActionMap
 from Components.ConfigList import ConfigListScreen
 from Components.Pixmap import Pixmap
 from Components.Label import Label
-from Components.config import ConfigIP, ConfigSubsection, ConfigText, ConfigYesNo, ConfigPassword, ConfigSelection, getConfigListEntry, ConfigEnableDisable
+from Components.config import ConfigIP, ConfigSubsection, ConfigText, ConfigYesNo, ConfigPassword, ConfigSelection, getConfigListEntry
 
 from . import _
-from .skin_scale import scale_skin
+from .skin_scale import CONFIG_LOOK, skin_page
 from .tools import (open_virtual_keyboard, wpa_network_block,
                     write_wpa_supplicant, get_current_connected_essid,
                     load_saved_networks)
@@ -51,20 +51,9 @@ NETWORK_CONFIGS = [
 
 
 class WiFiConfigScreen(Screen, ConfigListScreen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="Configurazione WiFi">
-        <widget name="config" position="10,10" size="780,514" scrollbarMode="showOnDemand" />
-        <widget name="key_red" position="10,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="red" transparent="1" />
-        <widget name="key_green" position="210,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="green" transparent="1" />
-        <widget name="key_yellow" position="410,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="yellow" transparent="1" />
-        <widget name="key_blue" position="600,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="blue" transparent="1" />
-        <eLabel name="" position="9,677" size="180,8" zPosition="3" backgroundColor="#fe0000" />
-        <eLabel name="" position="209,677" size="180,8" zPosition="3" backgroundColor="#fe00" />
-        <eLabel name="" position="409,677" size="180,8" zPosition="3" backgroundColor="#cccc40" />
-        <eLabel name="" position="599,677" size="180,8" zPosition="3" backgroundColor="#1a27408b" />
-        <eLabel name="" position="590,560" size="200,24" backgroundColor="#49bbff" halign="center" valign="center" transparent="0" cornerRadius="9" font="Regular;16" zPosition="1" text="OK / TXT - KEYBOARD" />
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="config" position="40,88" size="1200,552" """ + CONFIG_LOOK + """ />
+    """, keys=("red", "green", "yellow", "blue"), hint="OK / TXT: keyboard")
 
     def __init__(self, session, iface='wlan0', network_info=None):
         Screen.__init__(self, session)
@@ -198,8 +187,10 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
             "ok": self.keyOK,
             "showVirtualKeyboard": self.keyOK,  # TXT key
         })
-        self.wifi_config.connection_type.addNotifier(
-            self.configChanged, initial_call=False)
+        # these two decide which rows are shown
+        for element in (self.wifi_config.connection_type,
+                        self.wifi_config.encryption):
+            element.addNotifier(self.configChanged, initial_call=False)
         self.buildConfigList()
         self.setTitle(
             _("Configure {}").format(
@@ -221,27 +212,9 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
             x()
 
     def onSelectionChanged(self):
-        try:
-            if not self["config"] or not self["config"].list:
-                return
-
-            ConfigListScreen.selectionChanged(self)
-
-            for x in self.onChangedEntry:
-                x()
-
-            current = self["config"].getCurrent()
-            if current and len(current) > 1 and current[1] is not None:
-                if isinstance(
-                    current[1],
-                    (ConfigEnableDisable,
-                     ConfigYesNo,
-                     ConfigSelection)):
-                    self['key_green'].setText(
-                        _('Save & Connect') if self['config'].isChanged() else '- - - -')
-
-        except Exception as e:
-            print(f"[WiFiConfig] Selection changed error: {e}")
+        """A value was changed (on_change of ConfigListScreen)"""
+        for x in self.onChangedEntry:
+            x()
 
     def get_interfaces(self):
         """Get available WiFi interfaces using system commands"""
@@ -452,7 +425,7 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
         self.list = []
 
         # BASIC SECTION (always shown)
-        section = '--------------------------( BASIC SETTINGS )-----------------------'
+        section = u'\u2022  ' + _("BASIC SETTINGS")
         self.list.append(getConfigListEntry(section))
         self.list.append(
             getConfigListEntry(
@@ -487,7 +460,7 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
                         self.wifi_config.wepkeytype))
 
         # NETWORK SECTION (sempre visibile)
-        section = '--------------------------( NETWORK SETTINGS )-----------------------'
+        section = u'\u2022  ' + _("NETWORK SETTINGS")
         self.list.append(getConfigListEntry(section))
         self.list.append(
             getConfigListEntry(
@@ -519,7 +492,7 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
 
         # ADVANCED SECTION (conditional)
         if self.advanced_mode:
-            section = '--------------------------( ADVANCED SETTINGS )-----------------------'
+            section = u'\u2022  ' + _("ADVANCED SETTINGS")
             self.list.append(getConfigListEntry(section))
             self.list.append(
                 getConfigListEntry(

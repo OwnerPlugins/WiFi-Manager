@@ -13,7 +13,7 @@ from Components.MenuList import MenuList
 from Components.ScrollLabel import ScrollLabel
 
 from .. import _
-from .skin_scale import scale_skin
+from .skin_scale import DIM_LOOK, LIST_LOOK, TEXT_LOOK, skin_page
 
 """
 #########################################################
@@ -43,13 +43,11 @@ except ImportError as e:
 
 
 class IWListTools(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="700,500" title="Advanced WiFi Tools">
-        <widget name="menu" position="10,10" size="680,300" font="Regular;22" itemHeight="36" scrollbarMode="showOnDemand" />
-        <widget name="description" position="10,320" size="680,60" font="Regular;18" />
-        <widget name="output" position="10,390" size="680,100" font="Regular;16" />
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="menu" position="40,90" size="560,552" font="Regular;27" itemHeight="46" """ + LIST_LOOK + """ />
+        <widget name="description" position="644,94" size="596,120" font="Regular;26" """ + TEXT_LOOK + """ />
+        <widget name="output" position="644,230" size="596,400" font="Regular;24" """ + DIM_LOOK + """ />
+    """, hint="OK")
 
     def __init__(self, session):
         Screen.__init__(self, session)
@@ -138,13 +136,9 @@ class IWListTools(Screen):
 
 
 class IWListOutputScreen(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,600" title="IWList Output">
-        <widget name="output" position="10,10" size="780,540" font="Regular;18" />
-        <ePixmap position="10,560" size="140,40" pixmap="buttons/red.png" transparent="1" alphatest="on" scale="1" />
-        <widget name="key_red" position="10,560" size="140,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="red" transparent="1" />
-    </screen>
-    """)
+    skin = skin_page("""
+        <widget name="output" position="40,88" size="1200,548" font="Regular;25" """ + TEXT_LOOK + """ />
+    """, keys=("red",))
 
     def __init__(self, session, title, output_text):
         Screen.__init__(self, session)

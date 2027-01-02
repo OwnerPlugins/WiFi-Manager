@@ -33,7 +33,7 @@ from Components.Pixmap import Pixmap
 from Components.ProgressBar import ProgressBar
 
 from .. import _
-from .skin_scale import scale_skin
+from .skin_scale import DIM_LOOK, TEXT, TEXT_LOOK, skin_page
 from . import speed_engine as engine
 from .signal_indicator import WiFiSignalIndicator, skin_compact
 
@@ -107,42 +107,25 @@ def iptv_verdict(download, ping=None, jitter=None):
 
 
 class WiFiSpeedGauge(Screen):
-    skin = scale_skin("""
-    <screen position="center,center" size="800,700" title="WiFi Speed Test">
-        <widget name="g_title" position="20,6" size="500,44" font="Regular;30" valign="center" />
-        """ + skin_compact(540, 2) + """
-        <eLabel position="20,58" size="760,1" backgroundColor="#555555" />
-        <widget name="g_server" position="20,66" size="760,30" font="Regular;22" halign="center" valign="center" />
-        <widget name="g_client" position="20,96" size="760,24" font="Regular;17" halign="center" valign="center" foregroundColor="#aaaaaa" />
-        <widget name="g_ping" position="40,128" size="350,36" font="Regular;24" halign="center" valign="center" />
-        <widget name="g_jitter" position="410,128" size="350,36" font="Regular;24" halign="center" valign="center" />
-
-        <ePixmap position="30,172" size="340,250" pixmap="GAUGES/gauge_bg.png" alphatest="blend" scale="1" zPosition="1" />
-        <widget name="g_dl_gauge" position="30,172" size="340,250" alphatest="blend" scale="1" zPosition="2" transparent="1" />
-        <widget name="g_dl_value" position="80,262" size="240,64" font="Regular;56" halign="center" valign="center" transparent="1" zPosition="3" />
-        <widget name="g_dl_unit" position="80,328" size="240,26" font="Regular;18" halign="center" valign="center" transparent="1" zPosition="3" foregroundColor="#aaaaaa" />
-        <widget name="g_dl_label" position="30,420" size="340,34" font="Regular;24" halign="center" valign="center" foregroundColor="#29b6f6" />
-
-        <ePixmap position="430,172" size="340,250" pixmap="GAUGES/gauge_bg.png" alphatest="blend" scale="1" zPosition="1" />
-        <widget name="g_ul_gauge" position="430,172" size="340,250" alphatest="blend" scale="1" zPosition="2" transparent="1" />
-        <widget name="g_ul_value" position="480,262" size="240,64" font="Regular;56" halign="center" valign="center" transparent="1" zPosition="3" />
-        <widget name="g_ul_unit" position="480,328" size="240,26" font="Regular;18" halign="center" valign="center" transparent="1" zPosition="3" foregroundColor="#aaaaaa" />
-        <widget name="g_ul_label" position="430,420" size="340,34" font="Regular;24" halign="center" valign="center" foregroundColor="#ab47bc" />
-
-        <widget name="g_progress" position="100,466" size="600,8" />
-        <widget name="g_status" position="20,482" size="760,30" font="Regular;20" halign="center" valign="center" />
-        <widget name="g_verdict" position="20,516" size="760,90" font="Regular;19" halign="center" valign="center" />
-
-        <widget name="key_red" position="10,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" transparent="1" />
-        <widget name="key_green" position="210,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" transparent="1" />
-        <widget name="key_yellow" position="410,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" transparent="1" />
-        <widget name="key_blue" position="600,635" size="180,40" zPosition="1" font="Regular;20" halign="center" valign="center" transparent="1" />
-        <eLabel position="9,677" size="180,8" zPosition="3" backgroundColor="#fe0000" />
-        <eLabel position="209,677" size="180,8" zPosition="3" backgroundColor="#fe00" />
-        <eLabel position="409,677" size="180,8" zPosition="3" backgroundColor="#cccc40" />
-        <eLabel position="599,677" size="180,8" zPosition="3" backgroundColor="#1a27408b" />
-    </screen>
-    """.replace("GAUGES/", GAUGE_DIR))
+    skin = skin_page("""
+        <widget name="g_server" position="40,80" size="1200,34" font="Regular;25" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="g_client" position="40,114" size="1200,28" font="Regular;21" halign="center" valign="center" """ + DIM_LOOK + """ />
+        <widget name="g_ping" position="190,146" size="340,38" font="Regular;27" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="g_jitter" position="750,146" size="340,38" font="Regular;27" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <ePixmap position="190,190" size="340,250" pixmap="GAUGES/gauge_bg.png" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="g_dl_gauge" position="190,190" size="340,250" alphatest="blend" scale="1" zPosition="2" />
+        <widget name="g_dl_value" position="240,280" size="240,64" font="Regular;56" halign="center" valign="center" foregroundColor="#00f2f5f8" transparent="1" zPosition="3" />
+        <widget name="g_dl_unit" position="240,346" size="240,28" font="Regular;21" halign="center" valign="center" foregroundColor="#00a9b7c6" transparent="1" zPosition="3" />
+        <widget name="g_dl_label" position="190,440" size="340,36" font="Regular;27" halign="center" valign="center" """ + TEXT_LOOK.replace(TEXT, "#0029b6f6") + """ />
+        <ePixmap position="750,190" size="340,250" pixmap="GAUGES/gauge_bg.png" alphatest="blend" scale="1" zPosition="1" />
+        <widget name="g_ul_gauge" position="750,190" size="340,250" alphatest="blend" scale="1" zPosition="2" />
+        <widget name="g_ul_value" position="800,280" size="240,64" font="Regular;56" halign="center" valign="center" foregroundColor="#00f2f5f8" transparent="1" zPosition="3" />
+        <widget name="g_ul_unit" position="800,346" size="240,28" font="Regular;21" halign="center" valign="center" foregroundColor="#00a9b7c6" transparent="1" zPosition="3" />
+        <widget name="g_ul_label" position="750,440" size="340,36" font="Regular;27" halign="center" valign="center" """ + TEXT_LOOK.replace(TEXT, "#00ab47bc") + """ />
+        <widget name="g_progress" position="190,486" size="900,10" backgroundColor="#00263445" />
+        <widget name="g_status" position="40,502" size="1200,36" font="Regular;25" halign="center" valign="center" """ + TEXT_LOOK + """ />
+        <widget name="g_verdict" position="40,542" size="1200,94" font="Regular;25" halign="center" valign="center" """ + TEXT_LOOK + """ />
+    """, keys=("red", "green", "yellow", "blue"), title="g_title", indicator=skin_compact()).replace("GAUGES/", GAUGE_DIR)
 
     def __init__(self, session):
         Screen.__init__(self, session)
