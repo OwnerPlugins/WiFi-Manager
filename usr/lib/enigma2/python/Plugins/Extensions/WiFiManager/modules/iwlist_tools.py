@@ -311,7 +311,9 @@ class IWListTools(Screen):
             return page + _("Power management information not available\n")
 
         self._show_command(
-            f"iwconfig {self.interface} | grep -i power", _("Power Management"), output,
+            f"iwconfig {self.interface} | grep -i power",
+            _("Power Management"),
+            output,
             _("Error getting power information: {}"))
 
     def get_retry_info(self):
@@ -325,7 +327,9 @@ class IWListTools(Screen):
             return page + _("Retry limit information not available\n")
 
         self._show_command(
-            f"iwconfig {self.interface} | grep -i retry", _("Retry Limits"), output,
+            f"iwconfig {self.interface} | grep -i retry",
+            _("Retry Limits"),
+            output,
             _("Error getting retry information: {}"))
 
     def get_ap_info(self):
@@ -338,9 +342,8 @@ class IWListTools(Screen):
                 return page + text
             return page + _("No station/peer information available\n")
 
-        self._show_command(
-            f"iw dev {self.interface} station dump", _("Access Points"), output,
-            _("Error getting AP information: {}"))
+        self._show_command(f"iw dev {self.interface} station dump", _(
+            "Access Points"), output, _("Error getting AP information: {}"))
 
     def show_working_message(self, message):
         """Show a work in progress message"""

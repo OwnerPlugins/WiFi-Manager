@@ -116,7 +116,12 @@ def _is_set(address):
 
 def _set_static(ifname, net):
     _run(["ip", "addr", "flush", "dev", ifname, "scope", "global"])
-    if _run(["ifconfig", ifname, net["ip"], "netmask", net["netmask"], "up"]) != 0:
+    if _run(["ifconfig",
+             ifname,
+             net["ip"],
+             "netmask",
+             net["netmask"],
+            "up"]) != 0:
         return False
     if _is_set(net.get("gateway")):
         _run(["ip", "route", "replace", "default", "via", net["gateway"],

@@ -92,8 +92,8 @@ class WiFiConfigScreen(Screen, ConfigListScreen):
             MODE_LIST, default=self.network_info.get(
                 'encryption', 'WPA/WPA2'))
         self.wifi_config.wepkeytype = ConfigSelection(
-            WEP_LIST,
-            default="ASCII" if self.network_info.get('wep_ascii', True) else "HEX")
+            WEP_LIST, default="ASCII" if self.network_info.get(
+                'wep_ascii', True) else "HEX")
         self.wifi_config.psk = ConfigPassword(
             default=self.network_info.get(
                 'password', ''), fixed_size=False)
