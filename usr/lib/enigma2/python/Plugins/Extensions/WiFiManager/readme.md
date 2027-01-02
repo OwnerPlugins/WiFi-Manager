@@ -82,7 +82,7 @@ It provides both **basic and advanced functionalities**, suitable for **home** a
 │ ├── flags.py # Wireless constants
 │ ├── iwlibs.py # Base WiFi functions
 │ ├── iwconfig.py # iwconfig equivalent
-│ ├── iwlist.py # iwlist equivalent
+│ ├── link.py # connection, static IP, after a restart
 │ └── tools.py # Utilities
 └── icons/
 ├── plugin.png # Main icon (64x64)

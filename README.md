@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/Belfagor2005/WiFi-Manager">
-    <img src="https://img.shields.io/badge/Version-1.8-blue.svg" alt="Version">
+    <img src="https://img.shields.io/badge/Version-1.9-blue.svg" alt="Version">
   </a>
 
   <a href="https://www.enigma2.net">
@@ -159,6 +159,7 @@ upload confirmed by the server, IPv4 tried first.
 │   ├── config.py           # WiFi / network configuration
 │   ├── diagnostics.py      # Diagnostics
 │   ├── detailed_info.py    # Detailed info (iwconfig style)
+│   ├── link.py             # Connection, static IP, network after a restart
 │   ├── iwlist_tools.py     # Advanced tools
 │   ├── speed_gauge.py      # Graphical speed test
 │   ├── speed_engine.py     # Speed measurement engine
@@ -166,7 +167,7 @@ upload confirmed by the server, IPv4 tried first.
 │   ├── signal_indicator.py # Live WiFi signal icon
 │   ├── updater.py          # Automatic update check
 │   ├── tools.py            # Shared utilities
-│   └── iwlibs.py, iwconfig.py, iwlist.py, flags.py  # pythonwifi port
+│   └── iwlibs.py, iwconfig.py, flags.py  # pythonwifi port
 ├── icons/                  # Menu icons, signal/ and gauge/ images, QR codes
 └── locale/                 # Translations
 ```
