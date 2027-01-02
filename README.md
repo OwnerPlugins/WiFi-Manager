@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/Belfagor2005/WiFi-Manager">
-    <img src="https://img.shields.io/badge/Version-1.6-blue.svg" alt="Version">
+    <img src="https://img.shields.io/badge/Version-1.7-blue.svg" alt="Version">
   </a>
 
   <a href="https://www.enigma2.net">
@@ -68,7 +68,7 @@ From the receiver console (telnet / SSH):
 wget -q --no-check-certificate "https://raw.githubusercontent.com/Belfagor2005/WiFi-Manager/main/installer.sh" -O - | /bin/sh
 ```
 
-Then restart the GUI. Requires a Python 3 image (OpenATV, OpenPLi, OpenBH, ...).
+The GUI restarts by itself at the end. Requires a Python 3 image (OpenATV, OpenPLi, OpenBH, ...).
 
 ### 🔄 Automatic updates
 
