@@ -1,7 +1,7 @@
 #!/bin/bash
 
-version='1.6'
-changelog='- Translations repaired: no more crashes in some languages\n- Plugin much smaller: damaged language files removed'
+version='1.7'
+changelog='- Installer: the GUI now restarts at the end\n- Installer: Python 3 images are detected correctly\n- Installer: no more searching for a package that is not needed'
 
 TMPPATH=/tmp/WiFiManager-install
 FILEPATH=/tmp/WiFiManager-main.tar.gz
@@ -56,37 +56,21 @@ if ! command -v wget >/dev/null 2>&1; then
     esac
 fi
 
-if python --version 2>&1 | grep -q '^Python 3\.'; then
-    echo "Python3 image detected"
-    PYTHON="PY3"
-    Packagerequests="python3-requests"
+# OpenPLi has only "python3", other images have "python" too
+if command -v python3 >/dev/null 2>&1; then
+    PYTHON=python3
 else
-    echo "Python2 image detected"
-    PYTHON="PY2"
-    Packagerequests="python-requests"
+    PYTHON=python
 fi
-
-install_pkg() {
-    local pkg=$1
-    if [ -z "$STATUS" ] || ! grep -qs "Package: $pkg" "$STATUS" 2>/dev/null; then
-        echo "Installing $pkg..."
-        case "$OSTYPE" in
-            "DreamOs")
-                apt-get update && apt-get install -y "$pkg" || { echo "Could not install $pkg, continuing anyway..."; }
-                ;;
-            "OE")
-                opkg update && opkg install "$pkg" || { echo "Could not install $pkg, continuing anyway..."; }
-                ;;
-            *)
-                echo "Cannot install $pkg on unknown OS type, continuing..."
-                ;;
-        esac
-    else
-        echo "$pkg already installed"
-    fi
-}
-
-install_pkg "$Packagerequests"
+python_vers=$($PYTHON --version 2>&1)
+case "$python_vers" in
+    "Python 3."*) echo "Python3 image detected: $python_vers" ;;
+    *)
+        echo "WiFiManager needs a Python 3 image (found: $python_vers)"
+        cleanup
+        exit 1
+        ;;
+esac
 
 echo "Downloading WiFiManager..."
 wget --no-check-certificate 'https://github.com/Belfagor2005/WiFi-Manager/archive/refs/heads/main.tar.gz' -O "$FILEPATH"
@@ -119,7 +103,7 @@ elif [ -d "$TMPPATH/WiFi-Manager-main/usr" ]; then
 else
     echo "Could not find plugin files in extracted archive"
     echo "Available directories in tmp:"
-    find "$TMPPATH" -type d | head -10
+    find "$TMPPATH" -type d | head -n 10
     cleanup
     exit 1
 fi
@@ -130,7 +114,7 @@ echo "Verifying installation..."
 if [ -d "$PLUGINPATH" ] && [ -n "$(ls -A "$PLUGINPATH" 2>/dev/null)" ]; then
     echo "Plugin directory found and not empty: $PLUGINPATH"
     echo "Contents:"
-    ls -la "$PLUGINPATH/" | head -10
+    ls -la "$PLUGINPATH/" | head -n 10
 else
     echo "Plugin installation failed or directory is empty!"
     cleanup
@@ -161,18 +145,50 @@ fi
 
 [ -z "$distro_value" ] && distro_value="Unknown"
 [ -z "$distro_version" ] && distro_version="Unknown"
-python_vers=$(python --version 2>&1)
+
+# Started by the update in the plugin? Then Enigma2 is a parent of this script:
+# the plugin itself asks for the restart
+from_enigma2() {
+    pid=$$
+    while [ "${pid:-0}" -gt 1 ]; do
+        pid=$(sed -n 's/^PPid:[[:space:]]*//p' "/proc/$pid/status" 2>/dev/null)
+        [ "$(cat "/proc/${pid:-0}/comm" 2>/dev/null)" = "enigma2" ] && return 0
+    done
+    return 1
+}
+
+# In the background and detached, so it goes on if the terminal is closed
+restart_gui() {
+    if [ "$OSTYPE" = "DreamOs" ] && command -v systemctl >/dev/null 2>&1; then
+        cmd='sleep 2; systemctl restart enigma2'
+    elif command -v init >/dev/null 2>&1; then
+        cmd='sleep 2; init 4; sleep 5; init 3'
+    else
+        cmd='sleep 2; killall enigma2'
+    fi
+    if command -v setsid >/dev/null 2>&1; then
+        setsid sh -c "$cmd" >/dev/null 2>&1 </dev/null &
+    else
+        (trap '' HUP; exec sh -c "$cmd") >/dev/null 2>&1 </dev/null &
+    fi
+}
+
+if from_enigma2; then
+    restart_msg="      Please RESTART the GUI to use it        "
+else
+    restart_msg="          The GUI will RESTART now            "
+fi
 
 cat <<EOF
 
 #########################################################
-#       WiFiManager $version INSTALLED SUCCESSFULLY     #
-#                developed by LULULLA                   #
-#               https://corvoboys.org                   #
+           WiFiManager $version INSTALLED SUCCESSFULLY
+                   developed by LULULLA
+                  https://corvoboys.org
 #########################################################
-#           your Device will RESTART Now                #
+     $restart_msg
 #########################################################
-^^^^^^^^^^Debug information:
+Debug information:
 BOX MODEL: $box_type
 OS SYSTEM: $OSTYPE
 PYTHON: $python_vers
@@ -180,5 +196,7 @@ IMAGE NAME: ${distro_value:-Unknown}
 IMAGE VERSION: ${distro_version:-Unknown}
 PLUGIN VERSION: $version
 EOF
+
+from_enigma2 || restart_gui
 
 exit 0
